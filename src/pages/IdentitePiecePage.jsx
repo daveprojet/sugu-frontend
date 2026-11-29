@@ -15,7 +15,7 @@ import {
 import BackLink from '@/components/common/BackLink'
 import { useAuth } from '@/context/AuthContext'
 import { useIdentite, useUploadIdentite } from '@/hooks/useArtisans'
-import { STATUTS_IDENTITE } from '@/utils/constants'
+import { IDENTITE_OBLIGATOIRE, STATUTS_IDENTITE } from '@/utils/constants'
 import {
   TYPE_PIECES,
   resolveImageUrl,
@@ -209,12 +209,12 @@ export default function IdentitePiecePage() {
               )}
               {statut === 'EN_ATTENTE' && (
                 <p className="mt-1 text-sm text-amber-700">
-                  Votre pièce d'identité est en cours de vérification. Votre profil apparaîtra dans la recherche dès sa validation.
+                  Votre pièce d'identité est en cours de vérification.{IDENTITE_OBLIGATOIRE && ' Votre profil apparaîtra dans la recherche dès sa validation.'}
                 </p>
               )}
               {isVerified && (
                 <p className="mt-1 text-sm text-emerald-700">
-                  Identité vérifiée : votre profil est visible dans la recherche. Pour obtenir le badge « Vérifié », complétez votre{' '}
+                  Identité vérifiée{IDENTITE_OBLIGATOIRE && ' : votre profil est visible dans la recherche'}. Pour obtenir le badge « Vérifié », complétez votre{' '}
                   <Link to="/mon-profil/dossier" className="underline font-semibold">dossier professionnel</Link>.
                 </p>
               )}

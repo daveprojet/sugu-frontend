@@ -22,6 +22,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import HomePage           from '@/pages/HomePage'
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
 const ContactPage = lazy(() => import('@/pages/ContactPage'))
+import { IDENTITE_OBLIGATOIRE } from '@/utils/constants'
 import RappelIdentiteModal from '@/components/common/RappelIdentiteModal'
 import RappelAvisModal from '@/components/common/RappelAvisModal'
 const ArtisansPage = lazy(() => import('@/pages/ArtisansPage'))
@@ -218,7 +219,7 @@ function AppRoutes() {
         </Suspense>
       </div>
       {!espace && <Footer />}
-      {user?.role === 'artisan' && <RappelIdentiteModal artisanUid={user.artisan_uid} />}
+      {IDENTITE_OBLIGATOIRE && user?.role === 'artisan' && <RappelIdentiteModal artisanUid={user.artisan_uid} />}
       {user?.role === 'client' && <RappelAvisModal />}
       {/* Bannières du bas (installation, notifications) empilées : elles ne se recouvrent pas. */}
       {!barreActions && (

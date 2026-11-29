@@ -1,5 +1,5 @@
 // Numéro WhatsApp de l'assistance Bricolibe : les artisans y envoient leurs
-// photos, vidéos et pièce d'identité, et l'équipe les dépose sur leur profil.
+// photos et vidéos, et l'équipe les dépose sur leur profil.
 export const WHATSAPP_BRICOLIBE = '+221 77 865 65 62'
 const NUMERO_WA = '221778656562'
 

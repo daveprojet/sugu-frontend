@@ -1,3 +1,4 @@
+import { IDENTITE_OBLIGATOIRE } from '@/utils/constants'
 import { motion } from "framer-motion";
 import { Search, User, Phone, ArrowRight, ShieldCheck, Star, MapPin } from "lucide-react";
 import SearchBar from "@/components/home/SearchBar";
@@ -89,7 +90,8 @@ export default function HomePage() {
             className="mt-8 flex flex-wrap justify-center gap-3 text-sm"
           >
             {[
-              { icon: ShieldCheck, texte: "Artisans à l’identité vérifiée", couleur: "text-emerald-300" },
+              // Promesse affichée seulement tant que la pièce est exigée pour être visible.
+              ...(IDENTITE_OBLIGATOIRE ? [{ icon: ShieldCheck, texte: "Artisans à l’identité vérifiée", couleur: "text-emerald-300" }] : []),
               { icon: Star, texte: "Avis de vrais clients", couleur: "text-yellow-300 fill-yellow-300" },
               { icon: MapPin, texte: "Près de chez vous", couleur: "text-orange-300" },
             ].map(({ icon: Icon, texte, couleur }) => (

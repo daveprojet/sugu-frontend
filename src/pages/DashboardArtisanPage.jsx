@@ -14,7 +14,7 @@ import SignalementModal from '@/components/common/SignalementModal'
 import PhotosDemande from '@/components/demande/PhotosDemande'
 import EtapeTravauxModal from '@/components/demande/EtapeTravauxModal'
 import { useMissions } from '@/hooks/useEntreprises'
-import { STATUTS_DEMANDE } from '@/utils/constants'
+import { IDENTITE_OBLIGATOIRE, STATUTS_DEMANDE } from '@/utils/constants'
 import CarteChaineWhatsApp, { LienChaineWhatsApp, useChaineMasquee } from '@/components/artisan/CarteChaineWhatsApp'
 import PartagerProfil from '@/components/artisan/PartagerProfil'
 import MomentSouhaite from '@/components/demande/MomentSouhaite'
@@ -209,10 +209,10 @@ export default function DashboardArtisanPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Pièce d'identité pas encore validée : le profil n'apparaît pas dans la recherche,
+            {/* Pièce exigée et pas encore validée : le profil n'apparaît pas dans la recherche,
                 on partage alors Bricolibe (fait venir des clients, profil partageable ensuite). */}
             {profilArtisan && !profilArtisan.suspendu && !identiteChargement && (
-              identite?.statut === 'VERIFIEE' ? (
+              !IDENTITE_OBLIGATOIRE || identite?.statut === 'VERIFIEE' ? (
                 <PartagerProfil artisan={profilArtisan} soi libelle="Partager mon profil" />
               ) : (
                 <PartagerProfil artisan={profilArtisan} soi siteSeulement libelle="Partager Bricolibe" />

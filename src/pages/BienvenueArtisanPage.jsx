@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, Camera, ChevronRight, IdCard, Images, MessageCircle, UserRound, Video } from 'lucide-react'
+import { ArrowRight, Camera, ChevronRight, Images, MessageCircle, UserRound, Video } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { lienWhatsappProfil, WHATSAPP_BRICOLIBE } from '@/utils/whatsappBricolibe'
 
-const PIECES = [
+const FICHIERS = [
   { Icon: UserRound, titre: 'Photo de profil', detail: 'Votre visage ou votre logo' },
-  { Icon: IdCard, titre: "Pièce d'identité", detail: 'Recto, verso et selfie avec la pièce' },
   { Icon: Images, titre: 'Réalisations', detail: '3 à 5 photos de vos travaux' },
   { Icon: Video, titre: 'Vidéos', detail: '1 ou 2 courtes, si vous en avez' },
 ]
@@ -74,8 +73,8 @@ export default function BienvenueArtisanPage() {
 
         <section className="mt-8">
           <h2 className="text-sm font-bold text-gray-900">Ce qu'il nous faut</h2>
-          <ul className="mt-3 grid grid-cols-2 gap-3">
-            {PIECES.map(({ Icon, titre, detail }) => (
+          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {FICHIERS.map(({ Icon, titre, detail }) => (
               <li key={titre} className="rounded-xl bg-white border border-sand-200 p-3">
                 <Icon className="w-5 h-5 text-primary-500" aria-hidden="true" />
                 <p className="mt-2 text-sm font-semibold text-gray-900">{titre}</p>
@@ -85,11 +84,7 @@ export default function BienvenueArtisanPage() {
           </ul>
         </section>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-sand-200 pt-5 text-sm">
-          <Link to="/mon-profil/identite" className="inline-flex items-center gap-1.5 font-semibold text-primary-600 hover:text-primary-700">
-            <IdCard className="w-4 h-4" aria-hidden="true" />
-            Déposer ma pièce d'identité moi-même
-          </Link>
+        <div className="mt-8 flex justify-center sm:justify-end border-t border-sand-200 pt-5 text-sm">
           <Link to="/dashboard-artisan" className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-700">
             Plus tard <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>

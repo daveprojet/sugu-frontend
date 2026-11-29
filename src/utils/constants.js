@@ -28,6 +28,10 @@ export const STATUTS_DEMANDE = {
   ANNULEE:    { label: 'Annulée',     color: 'bg-red-100 text-red-800' },
 }
 
+// Pièce d'identité exigée pour être visible (et rappelée à l'artisan). Levée pendant la phase
+// d'acquisition : à remettre à true en même temps que IDENTITE_REQUISE côté serveur.
+export const IDENTITE_OBLIGATOIRE = false
+
 export const STATUTS_IDENTITE = {
   EN_ATTENTE: { label: 'En attente de vérification', color: 'bg-amber-100 text-amber-800' },
   VERIFIEE:   { label: 'Vérifiée',                   color: 'bg-emerald-100 text-emerald-800' },
