@@ -107,8 +107,8 @@ export default function RegisterPage() {
       const redirect = redirectionDemandee(params);
       if (form.role === "artisan") {
         // Écran de bienvenue : ajouter ses photos lui-même, ou tout envoyer sur WhatsApp
-        // (pièce d'identité comprise) pour que l'assistance remplisse le profil. Le rappel
-        // d'identité reste en place pour les connexions suivantes, masqué pour cette session.
+        // pour que l'assistance remplisse le profil. Le rappel d'identité (s'il est actif)
+        // est masqué pour cette session.
         marquerRappelIdentiteVu();
         navigate("/bienvenue-artisan");
       } else {

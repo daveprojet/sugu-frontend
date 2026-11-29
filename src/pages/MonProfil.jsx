@@ -11,6 +11,7 @@ import {
   useUpdateArtisan,
 } from "@/hooks/useArtisans";
 import { useCategories } from "@/hooks/useCategories";
+import { IDENTITE_OBLIGATOIRE } from "@/utils/constants";
 import Spinner from "@/components/common/Spinner";
 import ChoisirPhotoProfil from "@/components/artisan/ChoisirPhotoProfil";
 import StarRating from "@/components/common/StarRating";
@@ -289,7 +290,7 @@ export default function MonProfil() {
                     Pièce d'identité
                   </p>
                   <p className="text-[11px] text-muted font-medium">
-                    Validée = visible dans la recherche
+                    {IDENTITE_OBLIGATOIRE ? 'Validée = visible dans la recherche' : 'Pour le Boost et le badge « Vérifié »'}
                   </p>
                 </div>
                 <span className="text-xs text-muted group-hover:text-amber-500 transition-colors">→</span>
