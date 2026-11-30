@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
@@ -13,11 +13,22 @@ import {
   X,
   Rocket,
   LifeBuoy,
+  Palette,
 } from "lucide-react";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { LiensRoleBureau, estEspaceTravail, useLiensRole } from "@/components/layout/NavigationRole";
 
 import logo from "/images/logo.png";
+
+// Onglet actif en orange (trait dessous sur ordinateur, fond clair dans le menu mobile).
+const classeLienBureau = ({ isActive }) =>
+  `relative font-medium transition-colors duration-200 after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:transition-colors ${
+    isActive ? "text-primary-500 after:bg-primary-500" : "text-gray-600 hover:text-primary-500 after:bg-transparent"
+  }`;
+const classeLienMobile = ({ isActive }) =>
+  `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+    isActive ? "bg-primary-50 text-primary-600" : "text-gray-700 hover:bg-primary-50 hover:text-primary-500"
+  }`;
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -57,47 +68,53 @@ export default function Navbar() {
           </div>
         ) : (
         <div className="hidden md:flex items-center gap-6">
-          <Link
+          <NavLink
             to="/a-propos"
-            className="text-gray-600 hover:text-indigo-600 font-medium transition-colors duration-200"
+            className={classeLienBureau}
           >
             À propos
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/artisans"
-            className="text-gray-600 hover:text-info-600 font-medium transition-colors duration-200"
+            className={classeLienBureau}
           >
             Trouver un artisan
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
+            to="/marketplace"
+            className={classeLienBureau}
+          >
+            Marketplace
+          </NavLink>
+          <NavLink
             to="/devenir-partenaire"
-            className="text-gray-600 hover:text-indigo-600 font-medium transition-colors duration-200"
+            className={classeLienBureau}
           >
             Devenir partenaire
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/contact"
-            className="text-gray-600 hover:text-indigo-600 font-medium transition-colors duration-200"
+            className={classeLienBureau}
           >
             Contact
-          </Link>
+          </NavLink>
         </div>
         )}
 
         {/* Actions / Profil Utilisateur */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           {user && <NotificationBell />}
           {user ? (
             <div className="relative">
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="group flex items-center gap-2.5 rounded-full pl-1 pr-3 py-1 hover:shadow-md hover:ring-2 hover:ring-indigo-500/20 transition-all duration-200 bg-transparent hover:bg-gray-50/80"
+                className="group flex items-center gap-2.5 rounded-full pl-1 pr-3 py-1 hover:shadow-md hover:ring-2 hover:ring-primary-500/20 transition-all duration-200 bg-transparent hover:bg-gray-50/80"
               >
-                <div className="w-9 h-9 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full flex items-center justify-center text-indigo-700 font-semibold text-sm uppercase shadow-sm">
+                <div className="w-9 h-9 bg-gradient-to-br from-indigo-100 to-indigo-100 rounded-full flex items-center justify-center text-indigo-700 font-semibold text-sm uppercase shadow-sm">
                   {user.prenom?.[0]}
                   {user.nom?.[0]}
                 </div>
-                <span className="hidden md:block text-sm font-medium text-gray-700 group-hover:text-indigo-600 transition-colors">
+                <span className="hidden md:block text-sm font-medium text-gray-700 group-hover:text-primary-500 transition-colors">
                   {user.prenom}
                 </span>
                 <ChevronDown
@@ -117,7 +134,7 @@ export default function Navbar() {
                   >
                     <Link
                       to={espaceParDefaut(user)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
                       <LayoutDashboard className="w-4 h-4" />
@@ -125,16 +142,26 @@ export default function Navbar() {
                     </Link>
                     <Link
                       to="/mon-profil"
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
                       <User className="w-4 h-4" />
                       Mon profil
                     </Link>
+                    {["client", "artisan"].includes(user.role) && (
+                      <Link
+                        to="/espace-artiste"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <Palette className="w-4 h-4" />
+                        Espace artiste
+                      </Link>
+                    )}
                     {artisanIndependant && (
                       <Link
                         to="/dashboard-artisan/abonnements"
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
                         onClick={() => setMenuOpen(false)}
                       >
                         <Rocket className="w-4 h-4" />
@@ -143,7 +170,7 @@ export default function Navbar() {
                     )}
                     <Link
                       to="/contact"
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
                       <LifeBuoy className="w-4 h-4" />
@@ -165,13 +192,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/connexion"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-gray-200 bg-white/80 text-sm font-medium text-gray-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 shadow-sm transition-all duration-200"
+                className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-full border border-gray-200 bg-white/80 text-sm font-medium text-gray-700 hover:border-primary-300 hover:text-primary-500 hover:bg-primary-50 shadow-sm transition-all duration-200"
               >
                 Connexion
               </Link>
               <Link
                 to="/inscription"
-                className="hidden md:inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-medium shadow-md shadow-indigo-500/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-500/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
               >
                 S'inscrire
               </Link>
@@ -182,7 +209,7 @@ export default function Navbar() {
           {!user && (
           <button
             onClick={() => setBurgerOpen(!burgerOpen)}
-            className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all duration-200"
+            className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full text-gray-600 hover:text-primary-500 hover:bg-primary-50 transition-all duration-200"
             aria-label="Menu de navigation"
           >
             {burgerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -202,35 +229,43 @@ export default function Navbar() {
             className="md:hidden overflow-hidden bg-white/95 backdrop-blur-md border-b border-gray-200/60 shadow-sm"
           >
             <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1.5">
-              <Link
+              <NavLink
                 to="/a-propos"
                 onClick={() => setBurgerOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200"
+                className={classeLienMobile}
               >
                 À propos
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/artisans"
                 onClick={() => setBurgerOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200"
+                className={classeLienMobile}
               >
                 <Wrench className="w-4 h-4 text-gray-400" />
                 Trouver un artisan
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
+                to="/marketplace"
+                onClick={() => setBurgerOpen(false)}
+                className={classeLienMobile}
+              >
+                <Palette className="w-4 h-4 text-gray-400" />
+                Marketplace
+              </NavLink>
+              <NavLink
                 to="/devenir-partenaire"
                 onClick={() => setBurgerOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200"
+                className={classeLienMobile}
               >
                 Devenir partenaire
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/contact"
                 onClick={() => setBurgerOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200"
+                className={classeLienMobile}
               >
                 Contact
-              </Link>
+              </NavLink>
 
               {!user && (
                 <>
@@ -238,7 +273,7 @@ export default function Navbar() {
                   <Link
                     to="/inscription"
                     onClick={() => setBurgerOpen(false)}
-                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-md shadow-indigo-500/30 transition-all duration-200"
+                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-md shadow-indigo-500/30 transition-all duration-200"
                   >
                     S'inscrire
                   </Link>

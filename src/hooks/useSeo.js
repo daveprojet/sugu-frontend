@@ -13,9 +13,9 @@ import { useLocation } from 'react-router-dom'
 
 export const SITE_URL = 'https://bricolibe.com'
 const NOM = 'Bricolibe'
-const TITRE_DEFAUT = 'Bricolibe — Trouvez vos artisans au Sénégal'
+const TITRE_DEFAUT = 'Trouver un artisan au Sénégal | Bricolibe'
 const DESCRIPTION_DEFAUT =
-  'Trouvez facilement des plombiers, électriciens, menuisiers et autres artisans près de chez vous au Sénégal.'
+  'Trouver un artisan au Sénégal : plombiers, électriciens, menuisiers et autres artisans vérifiés près de chez vous.'
 const IMAGE_DEFAUT = `${SITE_URL}/images/logo-512.png`
 // Seul le site de production est indexé : l'UAT et le poste local restent hors des moteurs.
 const HOTES_INDEXES = ['bricolibe.com']
@@ -24,11 +24,11 @@ const HOTES_INDEXES = ['bricolibe.com']
 const PAGES = {
   '/': {
     titre: TITRE_DEFAUT,
-    description: 'Plombiers, électriciens, menuisiers, maçons… Trouvez un artisan vérifié près de chez vous au Sénégal, comparez les avis et demandez une intervention en quelques clics.',
+    description: 'Trouver un artisan au Sénégal : plombiers, électriciens, menuisiers, maçons vérifiés près de chez vous. Comparez les avis et demandez une intervention.',
   },
   '/artisans': {
-    titre: 'Artisans près de chez vous au Sénégal | Bricolibe',
-    description: 'Parcourez les artisans de Bricolibe à Dakar et au Sénégal : métiers, quartiers, avis clients et disponibilités.',
+    titre: 'Trouver les artisans près de chez vous au Sénégal | Bricolibe',
+    description: 'Trouver les artisans près de chez vous à Dakar et au Sénégal : métiers, quartiers, avis clients et disponibilités.',
   },
   '/a-propos': {
     titre: 'À propos de Bricolibe',
@@ -46,6 +46,14 @@ const PAGES = {
     titre: 'Inscription artisan | Bricolibe',
     description: 'Artisan au Sénégal ? Créez votre profil Bricolibe gratuitement et recevez des demandes de clients près de chez vous.',
   },
+  '/marketplace': {
+    titre: 'Acheter des œuvres d’art au Sénégal | Marketplace Bricolibe',
+    description: 'Peintures, sculptures, bijoux, céramiques : achetez des œuvres uniques directement auprès d’artistes sénégalais vérifiés, sans intermédiaire.',
+  },
+  '/marketplace/devenir-artiste': {
+    titre: 'Vendre vos œuvres d’art au Sénégal | Marketplace Bricolibe',
+    description: 'Peintres, sculpteurs, bijoutiers, céramistes : exposez et vendez vos œuvres sur la Marketplace Bricolibe. Les acheteurs vous contactent directement, sans commission.',
+  },
   '/cgu': { titre: 'Conditions générales d’utilisation | Bricolibe' },
   '/confidentialite': { titre: 'Politique de confidentialité | Bricolibe' },
   '/connexion': { titre: 'Connexion | Bricolibe', noindex: true },
@@ -54,8 +62,11 @@ const PAGES = {
 
 // Pages publiques à motif (le contenu précis est posé par la page elle-même).
 const MOTIFS = [
+  [/^\/marketplace\/oeuvres\/[^/]+$/, { titre: 'Œuvre | Marketplace Bricolibe' }],
+  [/^\/marketplace\/artistes\/[^/]+$/, { titre: 'Artiste | Marketplace Bricolibe' }],
   [/^\/artisans\/[^/]+\/avis$/, { titre: 'Avis clients | Bricolibe' }],
-  [/^\/artisans\/[^/]+$/, { titre: 'Profil artisan | Bricolibe' }],
+  [/^\/artisans\/[^/]+$/, { titre: 'Artisans | Bricolibe' }],
+  [/^\/artisans\/[^/]+\/[^/]+$/, { titre: 'Artisans | Bricolibe' }],
 ]
 
 const PUBLIQUES = new Set(Object.keys(PAGES))

@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { Building2, Inbox, LayoutDashboard, Plus, Search, User, Users, Wallet } from "lucide-react";
+import { Building2, Inbox, LayoutDashboard, Palette, Plus, Search, User, Users, Wallet } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDemandes } from "@/hooks/useDemandes";
 import { useMissions } from "@/hooks/useEntreprises";
@@ -69,6 +69,7 @@ export function useLiensRole() {
   }
   return [
     { to: "/artisans", label: "Trouver un artisan", court: "Trouver", Icon: Search },
+    { to: "/marketplace", label: "Marketplace", court: "Marketplace", Icon: Palette },
     { to: "/dashboard-client", label: "Mes demandes", court: "Demandes", Icon: Inbox },
     profil,
   ];
@@ -88,8 +89,8 @@ export function LiensRoleBureau({ liens }) {
   return liens.filter((l) => l.to !== "/mon-profil").map(({ to, label, compteur, exact }) => (
     <NavLink
       key={to} to={to} end={exact}
-      className={({ isActive }) => `inline-flex items-center gap-1.5 font-medium transition-colors duration-200 ${
-        isActive ? "text-indigo-600" : "text-gray-600 hover:text-indigo-600"
+      className={({ isActive }) => `relative inline-flex items-center gap-1.5 font-medium transition-colors duration-200 after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full ${
+        isActive ? "text-primary-500 after:bg-primary-500" : "text-gray-600 hover:text-primary-500 after:bg-transparent"
       }`}
     >
       {label}
@@ -127,7 +128,7 @@ export function BarreOnglets() {
             <NavLink
               to={to} end={exact}
               className={({ isActive }) => `flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-semibold transition-colors ${
-                isActive ? "text-indigo-600" : "text-gray-500"
+                isActive ? "text-primary-500" : "text-gray-500"
               }`}
             >
               <span className="relative">

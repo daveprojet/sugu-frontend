@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Award, Camera, Check, ChevronRight, IdCard, ImagePlus, MapPin } from "lucide-react";
 import ChoisirPhotoProfil from "@/components/artisan/ChoisirPhotoProfil";
 import { texteBrut } from "@/components/common/TexteMisEnForme";
+import { IDENTITE_OBLIGATOIRE } from "@/utils/constants";
 import { useMediasArtisan } from "@/hooks/useMediasArtisan";
 
 const TONS = {
@@ -59,19 +60,6 @@ export default function CompleterProfil({ artisan, identite, dossierPro }) {
   const statutIdentite = identite?.statut;
   const etapes = [
     {
-      cle: "identite",
-      icone: IdCard,
-      titre: "Pièce d'identité",
-      obligatoire: true,
-      fait: statutIdentite === "VERIFIEE",
-      lien: "/mon-profil/identite",
-      ...(statutIdentite === "EN_ATTENTE"
-        ? { statut: "En vérification", ton: "attente", detail: "Vous serez visible dans la recherche après validation." }
-        : statutIdentite === "REJETEE"
-        ? { statut: "Refusée", ton: "refus", detail: `Envoyez une nouvelle pièce${identite.motif_rejet ? ` (motif : ${texteBrut(identite.motif_rejet)})` : ""}.` }
-        : { statut: "À faire", detail: "Indispensable pour apparaître dans la recherche." }),
-    },
-    {
       cle: "photo",
       icone: Camera,
       titre: "Photo de profil",
@@ -97,6 +85,19 @@ export default function CompleterProfil({ artisan, identite, dossierPro }) {
       lien: "/mon-profil/realisations",
       statut: "À faire",
       detail: "Montrez vos plus beaux travaux : ils s'affichent sur votre profil public.",
+    },
+    {
+      cle: "identite",
+      icone: IdCard,
+      titre: "Pièce d'identité",
+      obligatoire: IDENTITE_OBLIGATOIRE,
+      fait: statutIdentite === "VERIFIEE",
+      lien: "/mon-profil/identite",
+      ...(statutIdentite === "EN_ATTENTE"
+        ? { statut: "En vérification", ton: "attente", detail: IDENTITE_OBLIGATOIRE ? "Vous serez visible dans la recherche après validation." : "Notre équipe vérifie votre pièce." }
+        : statutIdentite === "REJETEE"
+        ? { statut: "Refusée", ton: "refus", detail: `Envoyez une nouvelle pièce${identite.motif_rejet ? ` (motif : ${texteBrut(identite.motif_rejet)})` : ""}.` }
+        : { statut: "À faire", detail: IDENTITE_OBLIGATOIRE ? "Indispensable pour apparaître dans la recherche." : "Nécessaire seulement pour le Boost et le badge « Vérifié »." }),
     },
     {
       cle: "dossier",

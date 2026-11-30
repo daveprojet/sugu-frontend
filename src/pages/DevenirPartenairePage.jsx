@@ -16,10 +16,10 @@ import MapPicker from "@/components/common/MapPicker";
 import ChampsZone from "@/components/common/ChampsZone";
 import EtapePieceIdentite from "@/components/partenaire/EtapePieceIdentite";
 
-import bgImage from "/images/metiers/register-bg.jpg";
+import bgImage from "/images/metiers/register-bg.webp";
 
 const inputClass =
-  "w-full px-4 py-3 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-white focus:ring-2 focus:ring-white/50 transition-all duration-200 shadow-sm";
+  "w-full px-4 py-3 bg-white/90 border border-white/60 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-white focus:ring-2 focus:ring-white/50 transition-all duration-200 shadow-sm";
 const labelClass = "block text-sm font-medium text-indigo-200 mb-2 ml-1";
 
 const PROFILS = [
@@ -404,7 +404,7 @@ export default function DevenirPartenairePage() {
     <main className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
         <img src={bgImage} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/85 via-indigo-600/60 to-purple-800/75 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/85 via-indigo-600/60 to-indigo-900/75 mix-blend-multiply" />
       </div>
 
       <motion.div
@@ -418,7 +418,7 @@ export default function DevenirPartenairePage() {
             Devenir partenaire
           </h1>
           <p className="text-indigo-200 text-sm mt-2 font-medium drop-shadow-sm">
-            Travaillons ensemble avec <span className="text-purple-300 font-semibold">Bricolibe</span>
+            Travaillons ensemble avec <span className="text-indigo-300 font-semibold">Bricolibe</span>
           </p>
         </div>
 

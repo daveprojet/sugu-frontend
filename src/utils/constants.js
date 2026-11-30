@@ -22,11 +22,15 @@ export const VILLES = [
 export const STATUTS_DEMANDE = {
   EN_ATTENTE: { label: 'En attente',  color: 'bg-amber-100 text-amber-800' },
   ACCEPTEE:   { label: 'Acceptée',    color: 'bg-blue-100 text-blue-800' },
-  PRIX_FIXE:  { label: 'Prix fixé',   color: 'bg-purple-100 text-purple-800' },
+  PRIX_FIXE:  { label: 'Prix fixé',   color: 'bg-teal-100 text-teal-800' },
   EN_COURS:   { label: 'En cours',    color: 'bg-orange-100 text-orange-800' },
   TERMINEE:   { label: 'Terminée',    color: 'bg-green-100 text-green-800' },
   ANNULEE:    { label: 'Annulée',     color: 'bg-red-100 text-red-800' },
 }
+
+// Pièce d'identité exigée pour être visible (et rappelée à l'artisan). Levée pendant la phase
+// d'acquisition : à remettre à true en même temps que IDENTITE_REQUISE côté serveur.
+export const IDENTITE_OBLIGATOIRE = false
 
 export const STATUTS_IDENTITE = {
   EN_ATTENTE: { label: 'En attente de vérification', color: 'bg-amber-100 text-amber-800' },
@@ -101,3 +105,6 @@ export const METIER_TO_CATEGORIE_NOM = {
 }
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL
+
+// Chaîne WhatsApp Bricolibe proposée aux artisans depuis leur tableau de bord.
+export const CHAINE_WHATSAPP_URL = 'https://whatsapp.com/channel/0029VbDmG1qBfxo6zAiJ0Q3P'
