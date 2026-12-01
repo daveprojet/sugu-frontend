@@ -155,10 +155,10 @@ export const artisanService = {
   portfolio:   (id, params) => api.get(`/artisans/${id}/portfolio/`, { params }),
   // Galerie libre de l'artisan (ses photos et vidéos de réalisations).
   medias:          (id) => api.get(`/artisans/${id}/medias/`),
-  ajouterMedias:   (id, fichiers) => {
+  ajouterMedias:   (id, fichiers, onProgression) => {
     const fd = new FormData()
     fichiers.forEach((f) => fd.append('fichiers', f))
-    return api.post(`/artisans/${id}/medias/`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+    return api.post(`/artisans/${id}/medias/`, fd, { ...multipart, ...suiviEnvoi(onProgression) })
   },
   supprimerMedia:  (id, mediaUid) => api.delete(`/artisans/${id}/medias/${mediaUid}/`),
 }
@@ -176,6 +176,11 @@ const enFormData = (data, photos = [], video = null) => {
 }
 
 const multipart = { headers: { 'Content-Type': 'multipart/form-data' } }
+
+// Progression d'un envoi de fichiers, en pourcentage.
+const suiviEnvoi = (onProgression) => (onProgression
+  ? { onUploadProgress: ({ loaded, total }) => total && onProgression(Math.min(100, Math.round((loaded / total) * 100))) }
+  : {})
 
 // ── Demandes ──────────────────────────────────────
 export const demandeService = {
@@ -271,9 +276,8 @@ export const avisService = {
 // ── Identité ──────────────────────────────────────
 export const identiteService = {
   get:    (uid) => api.get(`/artisans/${uid}/identite/`),
-  upsert: (uid, formData) => api.put(`/artisans/${uid}/identite/`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  }),
+  upsert: (uid, formData, onProgression) =>
+    api.put(`/artisans/${uid}/identite/`, formData, { ...multipart, ...suiviEnvoi(onProgression) }),
 }
 
 // ── Dossier professionnel (badge « Vérifié ») ──────
@@ -289,7 +293,8 @@ export const dossierProService = {
 // ── Partenaires ───────────────────────────────────────
 export const partenaireService = {
   // Multipart : la candidature artisan joint sa pièce d'identité (2e étape).
-  candidater: (data) => api.post('/partenaires/candidatures/', enFormData(data), multipart),
+  candidater: (data, onProgression) =>
+    api.post('/partenaires/candidatures/', enFormData(data), { ...multipart, ...suiviEnvoi(onProgression) }),
   // Zones d'intervention (plan de recrutement) : zone secondaire de l'ouvrier.
   zones: () => api.get('/partenaires/zones/'),
 }

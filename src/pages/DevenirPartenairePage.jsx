@@ -10,7 +10,7 @@ import { useCategories } from "@/hooks/useCategories";
 import ChoixCategories from "@/components/common/ChoixCategories";
 import { chercherZoneProche } from "@/hooks/useZones";
 import { VILLES } from "@/utils/constants";
-import { extractApiError } from "@/utils/errors";
+import { extractApiError, getUploadErrorMessage } from "@/utils/errors";
 import PhoneField from "@/components/common/PhoneField";
 import MapPicker from "@/components/common/MapPicker";
 import ChampsZone from "@/components/common/ChampsZone";
@@ -208,6 +208,8 @@ export default function DevenirPartenairePage() {
   // Candidature artisan en deux étapes : informations, puis pièce d'identité.
   const [etape, setEtape] = useState(1);
   const [piece, setPiece] = useState(pieceVide);
+  const [preparations, setPreparations] = useState(0);
+  const [progression, setProgression] = useState(0);
   // Option « Autres » : métiers absents de la liste, validés ensuite par l'équipe.
   const [autresCoche, setAutresCoche] = useState(false);
   const [voirMotDePasse, setVoirMotDePasse] = useState(false);
@@ -365,6 +367,7 @@ export default function DevenirPartenairePage() {
       return;
     }
     setLoading(true);
+    setProgression(0);
     try {
       const {
         confirmation, password, whatsapp, whatsapp_identique, zone_secondaire, jours, creneaux, photos_travaux,
@@ -391,10 +394,10 @@ export default function DevenirPartenairePage() {
         Object.assign(donnees, piece);
         if (piece.type_piece === "passeport") donnees.piece_verso = null;
       }
-      await partenaireService.candidater(donnees);
+      await partenaireService.candidater(donnees, setProgression);
       setEnvoye(true);
     } catch (err) {
-      toast.error(extractApiError(err, "Impossible d'envoyer votre candidature"));
+      toast.error((avecEtapePiece && getUploadErrorMessage(err)) || extractApiError(err, "Impossible d'envoyer votre candidature"));
     } finally {
       setLoading(false);
     }
@@ -520,7 +523,7 @@ export default function DevenirPartenairePage() {
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 {etape === 2 ? (
-                  <EtapePieceIdentite piece={piece} onChange={setPiece} />
+                  <EtapePieceIdentite piece={piece} onChange={setPiece} onPreparation={(d) => setPreparations((n) => n + d)} />
                 ) : (
                 <>
                 {isEntreprise && (
@@ -869,12 +872,12 @@ export default function DevenirPartenairePage() {
                   )}
                   <motion.button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || preparations > 0}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="flex-1 py-3.5 rounded-xl bg-white text-indigo-800 font-semibold shadow-lg hover:bg-indigo-50 transition disabled:opacity-60"
                   >
-                    {loading ? "Envoi…" : etape === 1 && avecEtapePiece ? "Continuer : pièce d’identité" : "Envoyer ma candidature"}
+                    {loading ? `Envoi… ${progression} %` : preparations > 0 ? "Préparation de la photo…" : etape === 1 && avecEtapePiece ? "Continuer : pièce d’identité" : "Envoyer ma candidature"}
                   </motion.button>
                 </div>
               </form>

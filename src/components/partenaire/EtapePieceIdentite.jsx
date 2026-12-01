@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { Camera, Upload, X } from "lucide-react";
 import CameraCapture from "@/components/common/CameraCapture";
-import { TYPE_PIECES, validateIdentityFile } from "@/utils/helpers";
+import { TYPE_PIECES } from "@/utils/helpers";
+import { preparerPhotoIdentite } from "@/utils/images";
 
 const labelClass = "block text-sm font-medium text-indigo-200 mb-2 ml-1";
 
@@ -28,17 +29,11 @@ function Apercu({ fichier, onRetirer, libelle }) {
   );
 }
 
-function ChampPhoto({ libelle, aide, fichier, onChange, camera }) {
+function ChampPhoto({ libelle, aide, fichier, onChoisir, onRetirer, camera }) {
   const choisir = (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
-    const erreur = validateIdentityFile(file);
-    if (erreur) {
-      toast.error(erreur);
-      return;
-    }
-    onChange(file);
+    if (file) onChoisir(file);
   };
   return (
     <div>
@@ -57,11 +52,11 @@ function ChampPhoto({ libelle, aide, fichier, onChange, camera }) {
           <label className="flex-1 flex flex-col items-center justify-center h-32 rounded-xl border-2 border-dashed border-white/40 bg-white/10 hover:bg-white/20 text-indigo-100 cursor-pointer transition">
             <Upload className="w-7 h-7 mb-1.5" />
             <span className="text-sm font-medium">{fichier ? fichier.name : "Choisir une photo"}</span>
-            <span className="text-xs text-indigo-200 mt-1">JPG, PNG — 5 Mo maximum</span>
+            <span className="text-xs text-indigo-200 mt-1">JPG, PNG</span>
             <input type="file" accept="image/jpeg,image/jpg,image/png" onChange={choisir} className="hidden" />
           </label>
         )}
-        <Apercu fichier={fichier} libelle={libelle} onRetirer={() => onChange(null)} />
+        <Apercu fichier={fichier} libelle={libelle} onRetirer={onRetirer} />
       </div>
     </div>
   );
@@ -69,10 +64,26 @@ function ChampPhoto({ libelle, aide, fichier, onChange, camera }) {
 
 /** 2e étape de la candidature artisan : la pièce d'identité, comme pour les artisans indépendants.
  * L'équipe la contrôle en étudiant la candidature. */
-export default function EtapePieceIdentite({ piece, onChange }) {
+export default function EtapePieceIdentite({ piece, onChange, onPreparation }) {
   const [cameraOuverte, setCameraOuverte] = useState(false);
   const versoRequis = piece.type_piece !== "passeport";
-  const set = (cle, valeur) => onChange({ ...piece, [cle]: valeur });
+  const set = (cle, valeur) => onChange((p) => ({ ...p, [cle]: valeur }));
+
+  // Photo réduite dès sa sélection ; l'envoi attend la fin de la préparation.
+  const preparer = async (cle, file) => {
+    onPreparation(1);
+    try {
+      const photo = await preparerPhotoIdentite(file);
+      set(cle, photo);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      onPreparation(-1);
+    }
+  };
+  const champ = (cle) => ({
+    fichier: piece[cle], onChoisir: (file) => preparer(cle, file), onRetirer: () => set(cle, null),
+  });
 
   return (
     <div className="flex flex-col gap-5">
@@ -91,18 +102,18 @@ export default function EtapePieceIdentite({ piece, onChange }) {
       </div>
       <ChampPhoto
         libelle={versoRequis ? "Recto" : "Page d’identité (avec la photo)"}
-        fichier={piece.piece_recto} onChange={(f) => set("piece_recto", f)}
+        {...champ("piece_recto")}
       />
-      {versoRequis && <ChampPhoto libelle="Verso" fichier={piece.piece_verso} onChange={(f) => set("piece_verso", f)} />}
+      {versoRequis && <ChampPhoto libelle="Verso" {...champ("piece_verso")} />}
       <ChampPhoto
         libelle="Selfie avec la pièce à côté du visage"
         aide="Prenez une photo de vous avec votre pièce d’identité visible à côté de votre visage."
-        fichier={piece.piece_selfie} onChange={(f) => set("piece_selfie", f)}
+        {...champ("piece_selfie")}
         camera={() => setCameraOuverte(true)}
       />
       {cameraOuverte && (
         <CameraCapture
-          onCapture={(fichier) => { set("piece_selfie", fichier); setCameraOuverte(false); }}
+          onCapture={(fichier) => { setCameraOuverte(false); preparer("piece_selfie", fichier); }}
           onClose={() => setCameraOuverte(false)}
         />
       )}
