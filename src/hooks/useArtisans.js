@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { artisanService, dossierProService, identiteService } from '@/services/api'
 import { toast } from 'react-toastify'
-import { extractApiError, getServerErrorMessage } from '@/utils/errors'
+import { extractApiError, getServerErrorMessage, getUploadErrorMessage } from '@/utils/errors'
 
 // Graine de l'ordre « mélangé » des artisans, tirée une fois par visite : le
 // serveur garde le même ordre d'une page à l'autre (ni doublon ni oubli), et
@@ -71,7 +71,7 @@ export function useIdentite(uid) {
 export function useUploadIdentite() {
   const qc = useQueryClient()
   return useMutation(
-    ({ uid, formData }) => identiteService.upsert(uid, formData),
+    ({ uid, formData, onProgression }) => identiteService.upsert(uid, formData, onProgression),
     {
       onSuccess: (_, { uid }) => {
         qc.invalidateQueries(['artisan-identite', uid])
@@ -79,7 +79,7 @@ export function useUploadIdentite() {
         toast.success('Pièce d\'identité envoyée : elle va être vérifiée.')
       },
       onError: (error) => {
-        const msg = getServerErrorMessage(error)
+        const msg = getUploadErrorMessage(error)
           || error.response?.data?.detail
           || error.response?.data?.recto?.[0]
           || error.response?.data?.verso?.[0]

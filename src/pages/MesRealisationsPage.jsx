@@ -28,10 +28,10 @@ export default function MesRealisationsPage() {
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <BoutonAjoutMedia type="photo" className="btn-primary inline-flex items-center justify-center gap-2">
-            {({ enCours }) => (
+            {({ enCours, progression }) => (
               <>
                 {enCours ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
-                {enCours ? 'Envoi en cours…' : 'Ajouter des photos'}
+                {enCours ? `Envoi en cours… ${progression} %` : 'Ajouter des photos'}
               </>
             )}
           </BoutonAjoutMedia>
@@ -39,15 +39,15 @@ export default function MesRealisationsPage() {
             type="video"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-300 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50"
           >
-            {({ enCours }) => (
+            {({ enCours, progression }) => (
               <>
                 {enCours ? <Loader2 className="w-4 h-4 animate-spin" /> : <Video className="w-4 h-4" />}
-                {enCours ? 'Envoi en cours…' : 'Ajouter une vidéo'}
+                {enCours ? `Envoi en cours… ${progression} %` : 'Ajouter une vidéo'}
               </>
             )}
           </BoutonAjoutMedia>
         </div>
-        <p className="mt-2 text-xs text-gray-500">Photos : 5 Mo maximum. Vidéos : 30 Mo maximum (1 minute environ).</p>
+        <p className="mt-2 text-xs text-gray-500">Photos : JPG, PNG ou WEBP. Vidéos : 30 Mo maximum (1 minute environ).</p>
 
         {isLoading ? (
           <div className="flex justify-center py-10"><Spinner /></div>
