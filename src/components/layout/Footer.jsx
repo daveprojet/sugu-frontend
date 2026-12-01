@@ -7,7 +7,7 @@ import { useQuery } from "react-query";
 import { artisanService } from "@/services/api";
 
 function LiensMetiers() {
-  // Sur téléphone la liste est repliée (elle allongeait beaucoup le pied de page) ;
+  // La liste est repliée par défaut (elle allongeait beaucoup le pied de page) ;
   // les liens restent dans la page pour le référencement.
   const [ouvert, setOuvert] = useState(false);
   const { data: pages = [] } = useQuery(
@@ -26,13 +26,13 @@ function LiensMetiers() {
           onClick={() => setOuvert((o) => !o)}
           aria-expanded={ouvert}
           aria-controls="liens-metiers"
-          className="flex w-full items-center justify-between gap-2 text-left md:pointer-events-none"
+          className="flex w-full items-center justify-between gap-2 text-left hover:text-indigo-600 transition-colors"
         >
           Artisans par métier
-          <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform md:hidden ${ouvert ? "rotate-180" : ""}`} aria-hidden="true" />
+          <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${ouvert ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
       </h4>
-      <ul id="liens-metiers" className={`${ouvert ? "flex" : "hidden"} md:flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500`}>
+      <ul id="liens-metiers" className={`${ouvert ? "flex" : "hidden"} flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500`}>
         {pages.map((p) => (
           <li key={p.chemin}>
             <Link to={p.chemin} className="hover:text-indigo-600">{libelle(p)}</Link>
