@@ -19,8 +19,8 @@ import { IDENTITE_OBLIGATOIRE, STATUTS_IDENTITE } from '@/utils/constants'
 import {
   TYPE_PIECES,
   resolveImageUrl,
-  validateIdentityFile,
 } from '@/utils/helpers'
+import { preparerPhotoIdentite } from '@/utils/images'
 import Spinner from '@/components/common/Spinner'
 import CameraCapture from '@/components/common/CameraCapture'
 import TexteMisEnForme from '@/components/common/TexteMisEnForme'
@@ -39,6 +39,8 @@ export default function IdentitePiecePage() {
   const [selfieFile, setSelfieFile] = useState(null)
   const [selfiePreview, setSelfiePreview] = useState(null)
   const [showCamera, setShowCamera] = useState(false)
+  const [preparations, setPreparations] = useState(0)
+  const [progression, setProgression] = useState(0)
 
   useEffect(() => {
     if (identite) {
@@ -55,22 +57,25 @@ export default function IdentitePiecePage() {
   const peutEnvoyer = !hasIdentity || !identite.recto || statut === 'REJETEE'
   const versoRequis = typePiece !== 'passeport'
 
-  const handleRectoChange = (e) => {
-    const file = e.target.files?.[0]
+  // Photo réduite dès sa sélection ; l'envoi attend la fin de la préparation.
+  const preparer = async (file, setFichier, setApercu) => {
     if (!file) return
-    const error = validateIdentityFile(file)
-    if (error) { toast.error(error); return }
-    setRectoFile(file)
-    setRectoPreview(URL.createObjectURL(file))
+    setPreparations((n) => n + 1)
+    try {
+      const photo = await preparerPhotoIdentite(file)
+      setFichier(photo)
+      setApercu(URL.createObjectURL(photo))
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setPreparations((n) => n - 1)
+    }
   }
 
-  const handleVersoChange = (e) => {
+  const choisir = (setFichier, setApercu) => (e) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    const error = validateIdentityFile(file)
-    if (error) { toast.error(error); return }
-    setVersoFile(file)
-    setVersoPreview(URL.createObjectURL(file))
+    e.target.value = ''
+    preparer(file, setFichier, setApercu)
   }
 
   const removeRecto = () => {
@@ -81,15 +86,6 @@ export default function IdentitePiecePage() {
   const removeVerso = () => {
     setVersoFile(null)
     setVersoPreview(null)
-  }
-
-  const handleSelfieChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const error = validateIdentityFile(file)
-    if (error) { toast.error(error); return }
-    setSelfieFile(file)
-    setSelfiePreview(URL.createObjectURL(file))
   }
 
   const removeSelfie = () => {
@@ -115,8 +111,9 @@ export default function IdentitePiecePage() {
     if (selfieFile) formData.append('selfie', selfieFile)
     if (versoRequis && versoFile) formData.append('verso', versoFile)
 
+    setProgression(0)
     try {
-      await uploadIdentite.mutateAsync({ uid, formData })
+      await uploadIdentite.mutateAsync({ uid, formData, onProgression: setProgression })
       setRectoFile(null)
       setVersoFile(null)
       setSelfieFile(null)
@@ -316,11 +313,11 @@ export default function IdentitePiecePage() {
                       <span className="text-sm font-medium text-muted group-hover:text-indigo-700">
                         {rectoFile ? rectoFile.name : 'Cliquez pour sélectionner'}
                       </span>
-                      <span className="text-xs text-muted mt-1">JPG, PNG — max 5 Mo</span>
+                      <span className="text-xs text-muted mt-1">JPG, PNG</span>
                       <input
                         type="file"
                         accept="image/jpeg,image/jpg,image/png"
-                        onChange={handleRectoChange}
+                        onChange={choisir(setRectoFile, setRectoPreview)}
                         className="hidden"
                       />
                     </label>
@@ -355,11 +352,11 @@ export default function IdentitePiecePage() {
                       <span className="text-sm font-medium text-muted group-hover:text-indigo-700">
                         {versoFile ? versoFile.name : 'Cliquez pour sélectionner'}
                       </span>
-                      <span className="text-xs text-muted mt-1">JPG, PNG — max 5 Mo</span>
+                      <span className="text-xs text-muted mt-1">JPG, PNG</span>
                       <input
                         type="file"
                         accept="image/jpeg,image/jpg,image/png"
-                        onChange={handleVersoChange}
+                        onChange={choisir(setVersoFile, setVersoPreview)}
                         className="hidden"
                       />
                     </label>
@@ -400,7 +397,6 @@ export default function IdentitePiecePage() {
                       <span className="text-sm font-medium text-muted group-hover:text-indigo-700">
                         {selfieFile ? selfieFile.name : 'Prendre une photo avec la caméra'}
                       </span>
-                      <span className="text-xs text-muted mt-1">JPG, PNG — max 5 Mo</span>
                     </div>
                     {selfiePreview && (
                       <div className="relative flex-shrink-0">
@@ -425,12 +421,17 @@ export default function IdentitePiecePage() {
                 <div className="flex justify-end pt-2">
                   <button
                     type="submit"
-                    disabled={uploadIdentite.isLoading}
+                    disabled={uploadIdentite.isLoading || preparations > 0}
                     className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {uploadIdentite.isLoading ? (
                       <span className="flex items-center gap-2">
-                        <Spinner size="sm" color="white" /> Envoi en cours...
+                        <Spinner size="sm" color="white" />
+                        {progression < 100 ? `Envoi en cours… ${progression} %` : 'Enregistrement…'}
+                      </span>
+                    ) : preparations > 0 ? (
+                      <span className="flex items-center gap-2">
+                        <Spinner size="sm" color="white" /> Préparation de la photo…
                       </span>
                     ) : (
                       <>
@@ -448,11 +449,8 @@ export default function IdentitePiecePage() {
       {showCamera && (
         <CameraCapture
           onCapture={(file) => {
-            const err = validateIdentityFile(file)
-            if (err) { toast.error(err); return }
-            setSelfieFile(file)
-            setSelfiePreview(URL.createObjectURL(file))
             setShowCamera(false)
+            preparer(file, setSelfieFile, setSelfiePreview)
           }}
           onClose={() => setShowCamera(false)}
         />

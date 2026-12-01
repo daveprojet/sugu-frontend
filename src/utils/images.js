@@ -22,7 +22,7 @@ const chargerImage = (file) =>
  * Réduit une image (JPEG, PNG, WEBP) et la renvoie en JPEG.
  * Lève une Error au message lisible si le fichier n'est pas utilisable.
  */
-export async function compresserImage(file) {
+export async function compresserImage(file, { coteMax = COTE_MAX, qualite = QUALITE } = {}) {
   if (!file.type.startsWith('image/')) {
     throw new Error(`« ${file.name} » n'est pas une image.`)
   }
@@ -34,7 +34,7 @@ export async function compresserImage(file) {
     throw new Error(`« ${file.name} » : format non pris en charge. Utilisez une photo JPG ou PNG.`)
   }
 
-  const ratio = Math.min(1, COTE_MAX / Math.max(img.naturalWidth, img.naturalHeight))
+  const ratio = Math.min(1, coteMax / Math.max(img.naturalWidth, img.naturalHeight))
   const largeur = Math.round(img.naturalWidth * ratio)
   const hauteur = Math.round(img.naturalHeight * ratio)
 
@@ -46,10 +46,22 @@ export async function compresserImage(file) {
   ctx.fillRect(0, 0, largeur, hauteur)
   ctx.drawImage(img, 0, 0, largeur, hauteur)
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', QUALITE))
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', qualite))
   if (!blob) throw new Error(`« ${file.name} » n'a pas pu être préparée.`)
   if (blob.size > TAILLE_MAX_OCTETS) throw new Error(`« ${file.name} » est trop lourde (5 Mo maximum).`)
 
   const nom = file.name.replace(/\.[^.]+$/, '') || 'photo'
   return new File([blob], `${nom}.jpg`, { type: 'image/jpeg' })
+}
+
+/**
+ * Photo d'une pièce d'identité, préparée dès sa sélection : réduite pour passer en réseau
+ * faible, mais plus nette qu'une photo de demande (le texte doit rester lisible). La copie est
+ * gardée en mémoire : un fichier déplacé ou libéré par Android ne bloque plus l'envoi.
+ */
+export async function preparerPhotoIdentite(file) {
+  if (!['image/jpeg', 'image/jpg', 'image/png'].includes(file.type)) {
+    throw new Error('Seuls les fichiers JPG, JPEG et PNG sont acceptés.')
+  }
+  return compresserImage(file, { coteMax: 2000, qualite: 0.85 })
 }

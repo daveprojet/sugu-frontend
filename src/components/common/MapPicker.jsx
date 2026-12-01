@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
+import { MapContainer, Marker, useMapEvents, useMap } from "react-leaflet";
+import FondCarte from "@/components/common/FondCarte";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin, Navigation, Loader2 } from "lucide-react";
@@ -64,7 +65,7 @@ export default function MapPicker({ value, onChange }) {
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=fr&addressdetails=1`,
-        { signal: abortRef.current.signal }
+        { signal: abortRef.current.signal, referrerPolicy: "strict-origin-when-cross-origin" }
       );
       if (!res.ok) return null;
       const data = await res.json();
@@ -179,10 +180,7 @@ export default function MapPicker({ value, onChange }) {
         scrollWheelZoom={true}
         dragging={true}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <FondCarte />
         <MapClickHandler onPositionSelect={handlePositionSelect} />
         {position && (
           <>

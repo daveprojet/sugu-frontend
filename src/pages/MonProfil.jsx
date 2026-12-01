@@ -174,6 +174,10 @@ export default function MonProfil() {
 
   const saveArtisan = async (e) => {
     e.preventDefault();
+    if (!artisanForm.categories.length && !artisan?.metiers_en_attente?.length) {
+      toast.error("Choisissez au moins un métier.");
+      return;
+    }
     await updateArtisan.mutateAsync({
       uid: user.artisan_uid,
       data: artisanForm,
@@ -348,6 +352,11 @@ export default function MonProfil() {
                       {cat.nom}
                     </span>
                   ))}
+                  {artisan.metiers_en_attente?.map((nom) => (
+                    <span key={nom} className="text-[10px] font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
+                      {nom} · en attente
+                    </span>
+                  ))}
                 </div>
                 <p className="text-xs text-muted font-medium flex items-center gap-1.5">
                   <span className="w-1 h-1 rounded-full bg-gray-300" />
@@ -470,6 +479,18 @@ export default function MonProfil() {
                     <label className="block text-sm font-semibold text-ink mb-2">
                       Catégories (choix multiples)
                     </label>
+                    {artisan.metiers_en_attente?.length > 0 && (
+                      <p className="mb-2 text-xs font-medium text-amber-700">
+                        En attente de validation : {artisan.metiers_en_attente.join(", ")}.
+                      </p>
+                    )}
+                    {artisan.categories?.length === 0 && (
+                      <p className="mb-2 text-xs text-muted">
+                        {artisan.metiers_en_attente?.length > 0
+                          ? "Vous apparaîtrez dans la recherche dès la validation, ou en choisissant un métier ci-dessous."
+                          : "Choisissez au moins un métier pour apparaître dans la recherche."}
+                      </p>
+                    )}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 border border-line rounded-lg max-h-48 overflow-y-auto bg-canvas-soft">
                       {allCategories.map((cat) => {
                         const isChecked = artisanForm.categories?.includes(cat.uid);

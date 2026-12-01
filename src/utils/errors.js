@@ -5,6 +5,9 @@ const SERVER_UNAVAILABLE_MESSAGE =
 const SERVER_ERROR_MESSAGE =
   "Le serveur a rencontré un problème et n'a pas pu traiter votre demande. Veuillez réessayer dans quelques instants."
 
+const UPLOAD_INTERRUPTED_MESSAGE =
+  "L'envoi a été interrompu. Vérifiez votre connexion (Wi-Fi si possible), puis réessayez."
+
 /**
  * Message à afficher quand l'échec vient du réseau ou du serveur, et non de ce
  * que l'utilisateur a saisi. Renvoie null dans les autres cas.
@@ -21,6 +24,12 @@ export function getServerErrorMessage(error) {
   if ([502, 503, 504].includes(status)) return SERVER_UNAVAILABLE_MESSAGE
   if (status >= 500) return SERVER_ERROR_MESSAGE
   return null
+}
+
+// Envoi de fichiers sans réponse du serveur : connexion trop lente ou coupée en route.
+export function getUploadErrorMessage(error) {
+  if (error?.isAxiosError && !error.response && error.code !== "ERR_CANCELED") return UPLOAD_INTERRUPTED_MESSAGE
+  return getServerErrorMessage(error)
 }
 
 // Serveur injoignable, en erreur ou saturé : la session reste peut-être valide.
