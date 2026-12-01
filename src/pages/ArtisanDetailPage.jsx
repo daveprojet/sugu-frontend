@@ -13,6 +13,7 @@ import { useCreateDemande } from "@/hooks/useDemandes";
 import { useCategorie } from "@/hooks/useCategories";
 import { useAuth } from "@/context/AuthContext";
 import { getServerErrorMessage } from "@/utils/errors";
+import { nomComplet } from "@/utils/helpers";
 import { normalizeCoord } from "@/utils/geo";
 import { toast } from "react-toastify";
 import StarRating from "@/components/common/StarRating";
@@ -20,7 +21,9 @@ import Spinner from "@/components/common/Spinner";
 import PhotosPicker from "@/components/demande/PhotosPicker";
 import PortfolioArtisan from "@/components/artisan/PortfolioArtisan";
 import ChoisirPhotoProfil from "@/components/artisan/ChoisirPhotoProfil";
+import PartagerProfil from "@/components/artisan/PartagerProfil";
 import VideoPicker from "@/components/demande/VideoPicker";
+import ChoixMoment, { MOMENT_INITIAL, momentPourApi } from "@/components/demande/ChoixMoment";
 import {
   MapPin,
   Phone,
@@ -40,6 +43,8 @@ import {
   LogIn,
   Briefcase,
   Camera,
+  Sparkles,
+  Star,
 } from "lucide-react";
 
 // Sans position exacte, la carte montre le centre du quartier : le cercle signale
@@ -79,9 +84,11 @@ function FitBounds({ artisanPos, clientPos }) {
   return null;
 }
 
+const CLE_DEROULE_MASQUE = "bricolibe_deroule_intervention_masque";
+
 // Titre et description du profil pour les moteurs et les aperçus de partage (WhatsApp, Facebook).
 function seoArtisan(artisan) {
-  const nom = `${artisan.prenom} ${artisan.nom}`.trim();
+  const nom = nomComplet(artisan);
   const metiers = (artisan.categories || []).map((c) => c.nom).slice(0, 3).join(", ");
   const lieu = [artisan.quartier, artisan.ville].filter(Boolean).join(", ");
   const note = artisan.nb_avis > 0 ? ` Note ${Number(artisan.note_moyenne).toFixed(1)}/5 (${artisan.nb_avis} avis).` : "";
@@ -113,11 +120,20 @@ export default function ArtisanDetailPage() {
   useSeo(artisan ? seoArtisan(artisan) : null);
   const createDemande = useCreateDemande();
   const [showDemandeForm, setShowDemandeForm] = useState(false);
+  // Encadré « Comment se passe une intervention ? » : fermé une fois, il ne revient plus dans ce navigateur.
+  const [derouleMasque, setDerouleMasque] = useState(() => {
+    try { return localStorage.getItem(CLE_DEROULE_MASQUE) === "1"; } catch { return false; }
+  });
+  const masquerDeroule = () => {
+    try { localStorage.setItem(CLE_DEROULE_MASQUE, "1"); } catch { /* stockage indisponible */ }
+    setDerouleMasque(true);
+  };
   const demandeFormRef = useRef(null);
   const [authModal, setAuthModal] = useState(null);
   const [selectedCategorie, setSelectedCategorie] = useState(null);
   const [selectedServiceUid, setSelectedServiceUid] = useState(null);
   const [description, setDescription] = useState("");
+  const [momentChoisi, setMomentChoisi] = useState(MOMENT_INITIAL);
   const [photosPanne, setPhotosPanne] = useState([]);
   const [videoPanne, setVideoPanne] = useState(null);
   const [copied, setCopied] = useState(null);
@@ -245,7 +261,13 @@ export default function ArtisanDetailPage() {
       toast.error("Veuillez choisir une prestation ou \"Autre\".", { position: "top-right" });
       return;
     }
+    const moment = momentPourApi(momentChoisi);
+    if (moment.erreur) {
+      toast.error(moment.erreur, { position: "top-right" });
+      return;
+    }
     const payload = {
+      ...moment,
       artisan: artisan.id,
       description,
       mode_paiement: modePaiement,
@@ -269,6 +291,7 @@ export default function ArtisanDetailPage() {
     setSelectedCategorie(null);
     setSelectedServiceUid(null);
     setDescription("");
+    setMomentChoisi(MOMENT_INITIAL);
     setPhotosPanne([]);
     setVideoPanne(null);
   };
@@ -347,7 +370,7 @@ export default function ArtisanDetailPage() {
               )}
 
               <h1 className="text-2xl font-bold text-ink">
-                {artisan.prenom} {artisan.nom}
+                {nomComplet(artisan)}
               </h1>
               {artisan.est_verifie && (
                 <span className="inline-flex items-center mt-2 rounded-full px-2.5 py-1 text-xs font-bold bg-[#dff3e8] text-[#1f6b45]">
@@ -372,8 +395,17 @@ export default function ArtisanDetailPage() {
               </div>
 
               <div className="flex items-center justify-center gap-2 mt-3 bg-canvas-soft border border-line-soft rounded-lg px-2.5 py-2">
-                <StarRating note={artisan.note_moyenne || 0} size="md" />
-                <span className="text-sm font-bold text-ink">({totalAvis})</span>
+                {totalAvis > 0 ? (
+                  <>
+                    <StarRating note={artisan.note_moyenne || 0} size="md" />
+                    <span className="text-sm font-bold text-ink">({totalAvis})</span>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600">
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    Nouveau sur Bricolibe
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center justify-center gap-1.5 mt-4 text-sm text-muted bg-canvas-soft border border-line-soft rounded-lg px-4 py-1.5">
@@ -409,7 +441,7 @@ export default function ArtisanDetailPage() {
                   >
                     <FondCarte />
                     <Marker position={[artisan.latitude, artisan.longitude]} icon={artisanIcon}>
-                      <Popup>{artisan.prenom} {artisan.nom}</Popup>
+                      <Popup>{nomComplet(artisan)}</Popup>
                     </Marker>
                     {artisan.position_approximative && (
                       <Circle center={[artisan.latitude, artisan.longitude]} radius={RAYON_APPROXIMATIF_M} pathOptions={CERCLE_APPROXIMATIF} />
@@ -446,8 +478,14 @@ export default function ArtisanDetailPage() {
                     onClick={openDemandeOrAuth}
                     className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-3 transition-colors duration-150"
                   >
-                    Demander un rendez-vous
+                    Demander une intervention
                   </button>
+                </div>
+              )}
+
+              {!artisan.suspendu && (
+                <div className={sansMetier || artisan.bloque || artisan.bloque_refus ? "mt-6" : "mt-3"}>
+                  <PartagerProfil artisan={artisan} soi={user?.artisan_uid === uid} pleineLargeur />
                 </div>
               )}
             </div>
@@ -461,6 +499,45 @@ export default function ArtisanDetailPage() {
                   À propos
                 </h2>
                 <p className="text-muted leading-relaxed">{artisan.bio}</p>
+              </motion.div>
+            )}
+
+            {/* Déroulé d'une intervention : rassure le client, remplit la colonne quand il n'y a ni bio ni avis */}
+            {!showDemandeForm && !derouleMasque && user?.artisan_uid !== uid && (
+              <motion.div variants={itemVariants} className="relative bg-white rounded-xl border border-line p-6">
+                <button
+                  type="button"
+                  onClick={masquerDeroule}
+                  aria-label="Fermer"
+                  className="absolute top-3 right-3 rounded-full p-1.5 text-muted hover:bg-canvas-soft hover:text-ink transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <h2 className="text-lg font-bold text-ink mb-4 pr-8">Comment se passe une intervention ?</h2>
+                <ol className="flex flex-col gap-4">
+                  {[
+                    { icon: Send, titre: "Vous envoyez votre demande", texte: "Décrivez votre besoin, ajoutez des photos si vous le souhaitez." },
+                    { icon: Phone, titre: "L’artisan vous appelle", texte: `${nomComplet(artisan).split(" ")[0] || "L’artisan"} vous contacte pour comprendre le problème et convenir du rendez-vous.` },
+                    { icon: Star, titre: "Vous donnez votre avis", texte: "Après l’intervention, votre note aide les autres clients à choisir." },
+                  ].map(({ icon: Icon, titre, texte }, i) => (
+                    <li key={titre} className="flex gap-3">
+                      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">{i + 1}</span>
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{titre}</p>
+                        <p className="text-sm text-muted">{texte}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {artisan.est_verifie && (
+                  <p className="mt-5 flex items-start gap-2 rounded-lg bg-[#eef8f2] px-3 py-2.5 text-sm text-[#1f6b45]">
+                    <BadgeCheck className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    Profil vérifié : l’équipe Bricolibe a contrôlé le dossier professionnel de cet artisan.
+                  </p>
+                )}
               </motion.div>
             )}
 
@@ -561,6 +638,9 @@ export default function ArtisanDetailPage() {
                     />
                   </div>
 
+                  {/* Moment souhaité : dès que possible, aujourd'hui à une heure, un autre jour */}
+                  <ChoixMoment valeur={momentChoisi} onChange={setMomentChoisi} />
+
                   {/* 4. Photos de la panne (facultatives) */}
                   <PhotosPicker
                     photos={photosPanne}
@@ -656,7 +736,7 @@ export default function ArtisanDetailPage() {
 
               {totalAvis === 0 ? (
                 <p className="text-sm text-muted">
-                  Aucun avis pour le moment.
+                  Pas encore d’avis : faites partie des premiers clients à noter cet artisan après une intervention.
                 </p>
               ) : (
                 <>
@@ -770,7 +850,7 @@ export default function ArtisanDetailPage() {
               <FondCarte />
               <Marker position={[artisan.latitude, artisan.longitude]} icon={artisanIcon}>
                 <Popup>
-                  {artisan.prenom} {artisan.nom}
+                  {nomComplet(artisan)}
                   {artisan.position_approximative && <><br />Position approximative : quartier {artisan.quartier}</>}
                 </Popup>
               </Marker>
@@ -839,7 +919,7 @@ export default function ArtisanDetailPage() {
 
             <p className="text-sm text-muted leading-relaxed">
               {authModal === "artisan"
-                ? "Les demandes de rendez-vous sont réservées aux comptes clients. Connectez-vous avec un compte client pour envoyer une demande à cet artisan."
+                ? "Les demandes d’intervention sont réservées aux comptes clients. Connectez-vous avec un compte client pour envoyer une demande à cet artisan."
                 : "Pour envoyer une demande à cet artisan, vous devez être connecté : cela lui permet de vous recontacter, de suivre le statut de votre demande et de confirmer le prix depuis votre tableau de bord."}
             </p>
 

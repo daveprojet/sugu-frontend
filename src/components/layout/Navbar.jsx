@@ -95,7 +95,7 @@ export default function Navbar() {
         )}
 
         {/* Actions / Profil Utilisateur */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           {user && <NotificationBell />}
           {user ? (
             <div className="relative">
@@ -175,13 +175,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/connexion"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-gray-200 bg-white/80 text-sm font-medium text-gray-700 hover:border-primary-300 hover:text-primary-500 hover:bg-primary-50 shadow-sm transition-all duration-200"
+                className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-full border border-gray-200 bg-white/80 text-sm font-medium text-gray-700 hover:border-primary-300 hover:text-primary-500 hover:bg-primary-50 shadow-sm transition-all duration-200"
               >
                 Connexion
               </Link>
               <Link
                 to="/inscription"
-                className="hidden md:inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-500/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-500/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
               >
                 S'inscrire
               </Link>
