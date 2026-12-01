@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, Circle, useMap } from "react-leaflet";
+import FondCarte from "@/components/common/FondCarte";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import BackLink from "@/components/common/BackLink";
@@ -107,6 +108,8 @@ export default function ArtisanDetailPage() {
   const { data: avisPage, isLoading: avisLoading } = useArtisanAvis(uid, { page: 1 });
   const avis = avisPage?.results || [];
   const totalAvis = avisPage?.count || 0;
+  // Sans métier actif, aucune demande n'est possible (elle porte sur une catégorie).
+  const sansMetier = artisan?.categories?.length === 0;
   useSeo(artisan ? seoArtisan(artisan) : null);
   const createDemande = useCreateDemande();
   const [showDemandeForm, setShowDemandeForm] = useState(false);
@@ -132,8 +135,8 @@ export default function ArtisanDetailPage() {
       return params;
     }, { replace: true });
     if (user.role === "artisan") setAuthModal("artisan");
-    else setShowDemandeForm(true);
-  }, [searchParams, setSearchParams, user, artisan]);
+    else if (!sansMetier) setShowDemandeForm(true);
+  }, [searchParams, setSearchParams, user, artisan, sansMetier]);
 
   // Un seul métier : il est déjà choisi.
   useEffect(() => {
@@ -361,6 +364,11 @@ export default function ArtisanDetailPage() {
                     {cat.nom}
                   </span>
                 ))}
+                {sansMetier && (
+                  <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                    {artisan.metier_en_attente ? "Métier en cours de validation" : "Métier à préciser"}
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center justify-center gap-2 mt-3 bg-canvas-soft border border-line-soft rounded-lg px-2.5 py-2">
@@ -399,7 +407,7 @@ export default function ArtisanDetailPage() {
                     zoomControl={true}
                     style={{ height: "100%", width: "100%" }}
                   >
-                    <TileLayer attribution='&copy; <a href="https://osm.org/copyright">OSM</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                    <FondCarte />
                     <Marker position={[artisan.latitude, artisan.longitude]} icon={artisanIcon}>
                       <Popup>{artisan.prenom} {artisan.nom}</Popup>
                     </Marker>
@@ -432,7 +440,7 @@ export default function ArtisanDetailPage() {
               </div>
 
               {/* Contact buttons */}
-              {!artisan.bloque && !artisan.bloque_refus && !artisan.suspendu && (
+              {!sansMetier && !artisan.bloque && !artisan.bloque_refus && !artisan.suspendu && (
                 <div className="mt-6 flex flex-col gap-3">
                   <button
                     onClick={openDemandeOrAuth}
@@ -759,7 +767,7 @@ export default function ArtisanDetailPage() {
               zoomControl={true}
               style={{ height: "100%", width: "100%" }}
             >
-              <TileLayer attribution='&copy; <a href="https://osm.org/copyright">OSM</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <FondCarte />
               <Marker position={[artisan.latitude, artisan.longitude]} icon={artisanIcon}>
                 <Popup>
                   {artisan.prenom} {artisan.nom}
