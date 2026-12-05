@@ -375,4 +375,40 @@ export const clocheService = {
   toutLire: () => api.post('/notifications/tout-lire/'),
 }
 
+// ── Marketplace (artistes et œuvres) ──────────────
+export const marketplaceService = {
+  catalogue:   (params) => api.get('/marketplace/oeuvres/', { params }),
+  oeuvre:      (segment) => api.get(`/marketplace/oeuvres/${segment}/`),
+  artiste:     (segment) => api.get(`/marketplace/artistes/${segment}/`),
+  contact:     (segment, canal) => api.post(`/marketplace/oeuvres/${segment}/contact/`, { canal }),
+  signaler:    (segment, data) => api.post(`/marketplace/oeuvres/${segment}/signaler/`, data),
+  regles:      () => api.get('/marketplace/regles/'),
+  categories:  () => api.get('/marketplace/categories/'),
+  monProfil:   () => api.get('/marketplace/mon-profil/'),
+  creerProfil: (data) => api.post('/marketplace/mon-profil/', data),
+  // Avec une photo de profil, la modification part en multipart.
+  modifierProfil: (data) => (data.photo instanceof File
+    ? api.patch('/marketplace/mon-profil/', enFormData(data), multipart)
+    : api.patch('/marketplace/mon-profil/', data)),
+  mesOeuvres:  () => api.get('/marketplace/mes-oeuvres/'),
+  monOeuvre:   (uid) => api.get(`/marketplace/mes-oeuvres/${uid}/`),
+  creerOeuvre: ({ photos = [], video = null, ...data }) =>
+    api.post('/marketplace/mes-oeuvres/', enFormData(data, photos, video), multipart),
+  modifierOeuvre: (uid, { photos = [], video = null, ...data }) =>
+    api.patch(`/marketplace/mes-oeuvres/${uid}/`, enFormData(data, photos, video), multipart),
+  supprimerOeuvre: (uid) => api.delete(`/marketplace/mes-oeuvres/${uid}/`),
+  supprimerPhotoOeuvre: (uid, photoId) => api.delete(`/marketplace/mes-oeuvres/${uid}/photos/${photoId}/`),
+  actionOeuvre: (uid, action, data = {}) => api.post(`/marketplace/mes-oeuvres/${uid}/${action}/`, data),
+  mesCredits:  () => api.get('/marketplace/mes-credits/'),
+  acheterCredits: (data) => api.post('/marketplace/acheter-credits/', data),
+  statistiques: (uid) => api.get(`/marketplace/mes-oeuvres/${uid}/statistiques/`),
+  artistesADecouvrir: () => api.get('/marketplace/artistes-a-decouvrir/'),
+  envoyerPiece: ({ type_piece, recto, verso }) =>
+    api.put('/marketplace/mon-profil/piece-identite/', enFormData({ type_piece, recto, verso }), multipart),
+  ajouterRealisations: (photos) => api.post('/marketplace/mon-profil/realisations/', enFormData({}, photos), multipart),
+  supprimerRealisation: (id) => api.delete(`/marketplace/mon-profil/realisations/${id}/`),
+  renvoyerEmail: () => api.post('/marketplace/mon-profil/renvoyer-email/'),
+  confirmerEmail: (jeton) => api.post('/marketplace/confirmer-email/', { jeton }),
+}
+
 export default api

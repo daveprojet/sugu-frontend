@@ -14,7 +14,7 @@ function IconeFacebook(props) {
  * Bouton « Partager » générique.
  * Sur mobile : feuille de partage du téléphone (WhatsApp, SMS…) ; ailleurs : menu
  * WhatsApp / Facebook / copier le lien.
- * `chemin` : adresse dans le site ; `texte` : message qui précède le lien.
+ * `chemin` : adresse dans le site (/marketplace/oeuvres/…) ; `texte` : message qui précède le lien.
  */
 export default function BoutonPartage({
   chemin, titre, texte, libelle = 'Partager', messageCopie = 'Lien copié',

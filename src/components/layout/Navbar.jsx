@@ -13,6 +13,7 @@ import {
   X,
   Rocket,
   LifeBuoy,
+  Palette,
 } from "lucide-react";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { LiensRoleBureau, estEspaceTravail, useLiensRole } from "@/components/layout/NavigationRole";
@@ -80,6 +81,12 @@ export default function Navbar() {
             Trouver un artisan
           </NavLink>
           <NavLink
+            to="/marketplace"
+            className={classeLienBureau}
+          >
+            Marketplace
+          </NavLink>
+          <NavLink
             to="/devenir-partenaire"
             className={classeLienBureau}
           >
@@ -141,6 +148,16 @@ export default function Navbar() {
                       <User className="w-4 h-4" />
                       Mon profil
                     </Link>
+                    {["client", "artisan"].includes(user.role) && (
+                      <Link
+                        to="/espace-artiste"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-500 transition-colors"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <Palette className="w-4 h-4" />
+                        Espace artiste
+                      </Link>
+                    )}
                     {artisanIndependant && (
                       <Link
                         to="/dashboard-artisan/abonnements"
@@ -226,6 +243,14 @@ export default function Navbar() {
               >
                 <Wrench className="w-4 h-4 text-gray-400" />
                 Trouver un artisan
+              </NavLink>
+              <NavLink
+                to="/marketplace"
+                onClick={() => setBurgerOpen(false)}
+                className={classeLienMobile}
+              >
+                <Palette className="w-4 h-4 text-gray-400" />
+                Marketplace
               </NavLink>
               <NavLink
                 to="/devenir-partenaire"
