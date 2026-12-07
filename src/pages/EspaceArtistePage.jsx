@@ -91,7 +91,7 @@ function ModaleVisibilite({ oeuvre, solde, couts, onClose, onFait }) {
   const [envoi, setEnvoi] = useState(null)
   const options = [
     { cle: 'REMONTEE', icone: ArrowUpCircle, titre: 'Remonter en tête', detail: 'Réapparaît en haut du catalogue, comme une nouvelle œuvre.', cout: couts.REMONTEE },
-    { cle: 'UNE_7J', icone: Star, titre: 'À la une · 7 jours', detail: oeuvre.a_la_une ? `Déjà à la une jusqu’au ${dateFr(oeuvre.une_jusqu_au)} : prolonge.` : 'En tête du catalogue, avec un badge « À la une ».', cout: couts.UNE_7J },
+    { cle: 'UNE_7J', icone: Star, titre: 'À la une · 7 jours', detail: oeuvre.a_la_une ? `Déjà à la une jusqu’au ${dateFr(oeuvre.une_jusqu_au)} : prolonge.` : 'En tête du catalogue et sur la page d’accueil, avec un badge « À la une ».', cout: couts.UNE_7J },
     { cle: 'UNE_30J', icone: Star, titre: 'À la une · 30 jours', detail: 'La mise en avant la plus longue.', cout: couts.UNE_30J },
     { cle: 'ETIQUETTE', etiquette: 'PROMO', icone: Tag, titre: 'Étiquette « Promo » · 7 jours', detail: 'Pour signaler un prix réduit.', cout: couts.ETIQUETTE },
     { cle: 'ETIQUETTE', etiquette: 'URGENT', icone: Tag, titre: 'Étiquette « Urgent » · 7 jours', detail: 'Pour une vente rapide.', cout: couts.ETIQUETTE },

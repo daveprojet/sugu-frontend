@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Search, User, Phone, ArrowRight, ShieldCheck, Star, MapPin } from "lucide-react";
 import SearchBar from "@/components/home/SearchBar";
 import MetierGrid from "@/components/home/MetierGrid";
+import OeuvresAccueil from "@/components/home/OeuvresAccueil";
 
 export default function HomePage() {
   const fadeUpVariant = {
@@ -119,6 +120,9 @@ export default function HomePage() {
         </div>
         <MetierGrid />
       </section>
+
+      {/* Marketplace : œuvres à la une et des packs Pro / Galerie */}
+      <OeuvresAccueil />
 
       {/* Comment ça marche */}
       <section className="bg-canvas-soft py-16 md:py-20 px-4">

@@ -16,6 +16,7 @@ function avantagesDuPack(p) {
   if (p.remontees_auto_par_semaine) liste.push(`${p.remontees_auto_par_semaine} œuvre${p.remontees_auto_par_semaine > 1 ? 's' : ''} remontée${p.remontees_auto_par_semaine > 1 ? 's' : ''} automatiquement chaque semaine`)
   if (p.statistiques_detaillees) liste.push('Statistiques détaillées (vues et contacts par jour)')
   if (p.video) liste.push('Vidéo de présentation sur vos fiches')
+  if (p.accueil) liste.push('Vos œuvres sur la page d’accueil de Bricolibe')
   if (p.artistes_a_decouvrir) liste.push('Votre profil dans « Artistes à découvrir »')
   liste.push(`Crédits valables ${validite(p.validite_jours)}, non remboursables`)
   return liste
