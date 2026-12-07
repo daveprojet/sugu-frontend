@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
-import { Share2, Link2, MessageCircle } from 'lucide-react'
+import { Share2, Link2 } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 
 function IconeFacebook(props) {
   return (
@@ -83,7 +84,7 @@ export default function BoutonPartage({
         <div role="menu" className="absolute right-0 left-auto z-50 mt-2 w-56 overflow-hidden rounded-lg border border-line bg-white py-1 shadow-lg">
           <a role="menuitem" href={`https://wa.me/?text=${encodeURIComponent(`${texte} ${url}`)}`} target="_blank" rel="noopener noreferrer"
             onClick={() => setOuvert(false)} className={lienMenu}>
-            <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden="true" /> WhatsApp
+            <IconeWhatsapp className="w-4 h-4 text-[#25D366]" aria-hidden="true" /> WhatsApp
           </a>
           <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer"
             onClick={() => setOuvert(false)} className={lienMenu}>

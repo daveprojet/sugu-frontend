@@ -1,4 +1,5 @@
-import { ArrowLeft, ImagePlus, Loader2, MessageCircle, Trash2, Video } from 'lucide-react'
+import { ArrowLeft, ImagePlus, Loader2, Trash2, Video } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import BackLink from '@/components/common/BackLink'
 import Spinner from '@/components/common/Spinner'
 import { BoutonAjoutMedia } from '@/components/artisan/AjoutMedias'
@@ -86,7 +87,7 @@ export default function MesRealisationsPage() {
         className="mt-5 flex items-center gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-4 hover:border-accent-300 transition-colors"
       >
         <span className="w-10 h-10 rounded-full bg-accent-500 text-white flex items-center justify-center flex-shrink-0">
-          <MessageCircle className="w-5 h-5" />
+          <IconeWhatsapp className="w-5 h-5" />
         </span>
         <span className="text-sm text-gray-700">
           <span className="block font-semibold text-gray-900">Pas à l'aise avec l'envoi ?</span>

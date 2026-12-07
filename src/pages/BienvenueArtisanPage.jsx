@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, Camera, ChevronRight, Images, MessageCircle, UserRound, Video } from 'lucide-react'
+import { ArrowRight, Camera, ChevronRight, Images, UserRound, Video } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import { useAuth } from '@/context/AuthContext'
 import { lienWhatsappProfil, WHATSAPP_BRICOLIBE } from '@/utils/whatsappBricolibe'
 
@@ -64,7 +65,7 @@ export default function BienvenueArtisanPage() {
             href={lienWhatsappProfil(user)}
             target="_blank"
             rel="noopener noreferrer"
-            Icon={MessageCircle}
+            Icon={IconeWhatsapp}
             ton="bg-accent-50 text-accent-600"
             titre="Envoyer mes photos et vidéos à Bricolibe"
             detail={`Sur WhatsApp au ${WHATSAPP_BRICOLIBE} : l'équipe les met en ligne pour moi.`}

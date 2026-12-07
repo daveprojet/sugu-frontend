@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from 'react-query'
 import { toast } from 'react-toastify'
 import {
-  Plus, Eye, Phone, MessageCircle, Coins, Rocket, Star, Tag, ArrowUpCircle, CheckCircle2,
+  Plus, Eye, Phone, Coins, Rocket, Star, Tag, Gavel, CheckCircle2,
   Pencil, Trash2, EyeOff, RefreshCcw, ExternalLink, Clock, Sparkles, BarChart3,
 } from 'lucide-react'
 import { marketplaceService } from '@/services/api'
@@ -13,6 +13,7 @@ import Modale from '@/components/common/Modale'
 import Spinner from '@/components/common/Spinner'
 import DevenirArtistePage, { EtapeProfil } from '@/pages/DevenirArtistePage'
 import PacksCredits from '@/components/marketplace/PacksCredits'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import StatistiquesOeuvre from '@/components/marketplace/StatistiquesOeuvre'
 
 const dateFr = (d) => (d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
@@ -87,20 +88,57 @@ function ModalePublication({ oeuvre, solde, onClose, onFait }) {
   )
 }
 
-function ModaleVisibilite({ oeuvre, solde, couts, onClose, onFait }) {
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`
+
+/** Enchère : l'artiste mise librement des crédits ; la plus grosse mise en cours passe devant. */
+function BlocEnchere({ oeuvre, solde, enchere, envoi, onMiser }) {
+  const actuelle = oeuvre.enchere || { credits: 0, tete_categorie: 0 }
+  const enTete = actuelle.credits > 0 && actuelle.credits >= actuelle.tete_categorie
+  const pourPasserDevant = enTete ? enchere.min : Math.max(enchere.min, actuelle.tete_categorie - actuelle.credits + 1)
+  const [mise, setMise] = useState(() => Math.min(Math.max(pourPasserDevant, enchere.min), enchere.max))
+  const valide = mise >= enchere.min && mise <= Math.min(enchere.max, solde)
+  return (
+    <div className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
+      <p className="flex items-center gap-2 font-bold text-ink"><Gavel className="h-5 w-5 text-indigo-600" aria-hidden="true" />Enchère · {enchere.duree_jours} jours</p>
+      <p className="mt-1 text-xs text-muted">
+        Misez le nombre de crédits que vous voulez : dans le catalogue et la recherche, l’œuvre qui a la plus grosse mise en cours passe devant
+        (après les œuvres à la une). Vos mises s’additionnent et comptent chacune {enchere.duree_jours} jours.
+      </p>
+      <ul className="mt-2 text-xs text-ink">
+        <li>Votre mise en cours : <b>{pluriel(actuelle.credits, 'crédit')}</b>{actuelle.fin ? ` (jusqu’au ${dateFr(actuelle.fin)})` : ''}</li>
+        <li>Plus grosse mise de la catégorie : <b>{pluriel(actuelle.tete_categorie, 'crédit')}</b></li>
+      </ul>
+      <div className="mt-3 flex items-center gap-2">
+        <label htmlFor="mp-mise" className="sr-only">Crédits à miser</label>
+        <input id="mp-mise" type="number" inputMode="numeric" min={enchere.min} max={enchere.max} value={mise}
+          onChange={(e) => setMise(Number(e.target.value))}
+          className="w-24 rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold text-ink focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        <span className="text-sm text-muted">crédit{mise > 1 ? 's' : ''}</span>
+        <button type="button" disabled={Boolean(envoi) || !valide} onClick={() => onMiser(mise)}
+          className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+          {envoi === 'ENCHERE' ? '…' : 'Miser'}
+        </button>
+      </div>
+      {enTete
+        ? <p className="mt-2 text-xs text-[#1f6b45]">Votre œuvre a la plus grosse mise de sa catégorie.</p>
+        : actuelle.tete_categorie > 0 && <p className="mt-2 text-xs text-indigo-800">Avec {pluriel(pourPasserDevant, 'crédit')} de plus, votre œuvre passe en tête de sa catégorie.</p>}
+      {mise > solde && <p className="mt-2 text-xs text-amber-700">Solde insuffisant ({pluriel(solde, 'crédit')}).</p>}
+    </div>
+  )
+}
+
+function ModaleVisibilite({ oeuvre, solde, couts, enchere, onClose, onFait }) {
   const [envoi, setEnvoi] = useState(null)
   const options = [
-    { cle: 'REMONTEE', icone: ArrowUpCircle, titre: 'Remonter en tête', detail: 'Réapparaît en haut du catalogue, comme une nouvelle œuvre.', cout: couts.REMONTEE },
     { cle: 'UNE_7J', icone: Star, titre: 'À la une · 7 jours', detail: oeuvre.a_la_une ? `Déjà à la une jusqu’au ${dateFr(oeuvre.une_jusqu_au)} : prolonge.` : 'En tête du catalogue et sur la page d’accueil, avec un badge « À la une ».', cout: couts.UNE_7J },
+    { cle: 'UNE_14J', icone: Star, titre: 'À la une · 14 jours', detail: 'Deux semaines en tête du catalogue et sur la page d’accueil.', cout: couts.UNE_14J },
     { cle: 'UNE_30J', icone: Star, titre: 'À la une · 30 jours', detail: 'La mise en avant la plus longue.', cout: couts.UNE_30J },
-    { cle: 'ETIQUETTE', etiquette: 'PROMO', icone: Tag, titre: 'Étiquette « Promo » · 7 jours', detail: 'Pour signaler un prix réduit.', cout: couts.ETIQUETTE },
-    { cle: 'ETIQUETTE', etiquette: 'URGENT', icone: Tag, titre: 'Étiquette « Urgent » · 7 jours', detail: 'Pour une vente rapide.', cout: couts.ETIQUETTE },
   ]
-  const appliquer = async (o) => {
-    setEnvoi(o.titre)
+  const envoyer = async (cle, donnees, succes) => {
+    setEnvoi(cle)
     try {
-      await marketplaceService.actionOeuvre(oeuvre.uid, 'visibilite', { action: o.cle, ...(o.etiquette ? { etiquette: o.etiquette } : {}) })
-      toast.success('C’est fait !')
+      await marketplaceService.actionOeuvre(oeuvre.uid, 'visibilite', { action: cle, ...donnees })
+      toast.success(succes)
       onFait()
     } catch (err) {
       toast.error(extractApiError(err, 'Action impossible'))
@@ -108,19 +146,22 @@ function ModaleVisibilite({ oeuvre, solde, couts, onClose, onFait }) {
       setEnvoi(null)
     }
   }
+  const appliquer = (o) => envoyer(o.cle, {}, 'C’est fait !')
   return (
     <Modale titre="Booster la visibilité" onClose={onClose}>
       <p className="mb-4 text-sm text-muted">« {oeuvre.titre} » · solde : <b>{solde} crédit{solde > 1 ? 's' : ''}</b></p>
+      {enchere && <BlocEnchere oeuvre={oeuvre} solde={solde} enchere={enchere} envoi={envoi}
+        onMiser={(credits) => envoyer('ENCHERE', { credits }, `${pluriel(credits, 'crédit')} misé${credits > 1 ? 's' : ''} sur « ${oeuvre.titre} ».`)} />}
       <div className="flex flex-col gap-2">
         {options.map((o) => {
           const Icone = o.icone
           const manque = o.cout > solde
           return (
-            <button key={o.titre} type="button" disabled={Boolean(envoi) || manque} onClick={() => appliquer(o)}
+            <button key={o.cle} type="button" disabled={Boolean(envoi) || manque} onClick={() => appliquer(o)}
               className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
               <Icone className="h-5 w-5 shrink-0 text-primary-500" aria-hidden="true" />
               <span className="flex-1"><span className="block font-bold text-ink">{o.titre}</span><span className="block text-xs text-muted">{o.detail}</span></span>
-              <span className="whitespace-nowrap text-sm font-bold text-indigo-700">{envoi === o.titre ? '…' : `${o.cout} crédit${o.cout > 1 ? 's' : ''}`}</span>
+              <span className="whitespace-nowrap text-sm font-bold text-indigo-700">{envoi === o.cle ? '…' : `${o.cout} crédit${o.cout > 1 ? 's' : ''}`}</span>
             </button>
           )
         })}
@@ -179,10 +220,14 @@ function CarteMonOeuvre({ o, onAction, stats }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${couleur}`}>{libelle}</span>
           {o.a_la_une && <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-600"><Star className="h-3 w-3 fill-current" />À la une</span>}
-          {o.etiquette && <span className="rounded-full bg-primary-500 px-2 py-0.5 text-[11px] font-bold text-white">{o.etiquette === 'URGENT' ? 'Urgent' : 'Promo'}</span>}
+          {o.en_promo && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">Promo</span>}
+          {o.enchere?.credits > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700"><Gavel className="h-3 w-3" />Mise : {o.enchere.credits}</span>}
         </div>
         <h3 className="mt-1 truncate font-bold text-ink">{o.titre}</h3>
-        <p className="text-sm font-semibold text-ink">{prixFCFA(o.prix)}{o.disponibilite === 'SERIE' && o.statut !== 'VENDUE' ? ` · ${o.quantite} dispo.` : ''}</p>
+        <p className="text-sm font-semibold text-ink">
+          {o.en_promo ? <><span className="text-red-700">{prixFCFA(o.prix_promo)}</span> <s className="font-normal text-muted">{prixFCFA(o.prix)}</s></> : prixFCFA(o.prix)}
+          {o.disponibilite === 'SERIE' && o.statut !== 'VENDUE' ? ` · ${o.quantite} dispo.` : ''}
+        </p>
         {enLigne && (
           <p className={`mt-0.5 flex items-center gap-1 text-xs ${restant <= 7 ? 'font-semibold text-amber-700' : 'text-muted'}`}>
             <Clock className="h-3 w-3" aria-hidden="true" />Visible jusqu’au {dateFr(o.expire_le)}{restant <= 7 ? ` (${restant} j)` : ''}
@@ -191,7 +236,7 @@ function CarteMonOeuvre({ o, onAction, stats }) {
         {o.statut === 'MASQUEE' && o.motif_masquage && <p className="mt-0.5 text-xs text-red-700">{o.motif_masquage}</p>}
         <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
           <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" />{o.vues} vue{o.vues > 1 ? 's' : ''}</span>
-          <span className="inline-flex items-center gap-1"><MessageCircle className="h-3 w-3" />{o.contacts_whatsapp} WhatsApp</span>
+          <span className="inline-flex items-center gap-1"><IconeWhatsapp className="h-3 w-3" />{o.contacts_whatsapp} WhatsApp</span>
           <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{o.contacts_appel} appel{o.contacts_appel > 1 ? 's' : ''}</span>
         </p>
 
@@ -306,7 +351,7 @@ function OngletOeuvres({ credits }) {
         ) : <p className="rounded-xl border border-line bg-white p-8 text-center text-sm text-muted">Aucune œuvre dans cette liste.</p>}
 
       {modale?.type === 'publier' && <ModalePublication oeuvre={modale.oeuvre} solde={solde} onClose={() => setModale(null)} onFait={rafraichir} />}
-      {modale?.type === 'visibilite' && <ModaleVisibilite oeuvre={modale.oeuvre} solde={solde} couts={credits?.couts || {}} onClose={() => setModale(null)} onFait={rafraichir} />}
+      {modale?.type === 'visibilite' && <ModaleVisibilite oeuvre={modale.oeuvre} solde={solde} couts={credits?.couts || {}} enchere={credits?.enchere} onClose={() => setModale(null)} onFait={rafraichir} />}
       {modale?.type === 'vendue' && <ModaleVente oeuvre={modale.oeuvre} onClose={() => setModale(null)} onFait={rafraichir} />}
       {modale?.type === 'stats' && <StatistiquesOeuvre oeuvre={modale.oeuvre} onClose={() => setModale(null)} />}
     </div>
@@ -316,11 +361,73 @@ function OngletOeuvres({ credits }) {
 const LIBELLES_COUTS = [
   ['PUBLICATION', 'Mise en ligne (au-delà des gratuites) · 6 mois'],
   ['RENOUVELLEMENT', 'Renouvellement · 6 mois'],
-  ['REMONTEE', 'Remonter une œuvre en tête'],
-  ['ETIQUETTE', 'Étiquette « Urgent » ou « Promo » · 7 jours'],
   ['UNE_7J', 'À la une · 7 jours'],
+  ['UNE_14J', 'À la une · 14 jours'],
   ['UNE_30J', 'À la une · 30 jours'],
 ]
+
+// ── Promotions : prix barré, gratuit ────────────────────────────────────────
+function LignePromo({ o, onFait }) {
+  const [valeur, setValeur] = useState(o.prix_promo ?? '')
+  const [envoi, setEnvoi] = useState(false)
+  const prix = Number(valeur)
+  const reduction = prix > 0 && prix < o.prix ? Math.round(100 * (1 - prix / o.prix)) : null
+  const enregistrer = async (prixPromo) => {
+    setEnvoi(true)
+    try {
+      await marketplaceService.definirPromo(o.uid, prixPromo)
+      toast.success(prixPromo ? `Promo enregistrée pour « ${o.titre} ».` : `Promo retirée pour « ${o.titre} ».`)
+      if (!prixPromo) setValeur('')
+      onFait()
+    } catch (err) {
+      toast.error(extractApiError(err, 'Enregistrement impossible'))
+    } finally {
+      setEnvoi(false)
+    }
+  }
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-3">
+      <img src={o.photos?.[0]?.image} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-canvas object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold text-ink">{o.titre}</p>
+        <p className="text-sm text-muted">Prix : {prixFCFA(o.prix)}{o.en_promo ? <> · en promo à <b className="text-red-700">{prixFCFA(o.prix_promo)}</b></> : ''}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <label htmlFor={`promo-${o.uid}`} className="sr-only">Prix promo de {o.titre}</label>
+        <input id={`promo-${o.uid}`} type="number" inputMode="numeric" min="500" placeholder="Prix promo" value={valeur}
+          onChange={(e) => setValeur(e.target.value)}
+          className="w-32 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        {reduction !== null && <span className="text-xs font-bold text-red-700">-{reduction} %</span>}
+        <button type="button" disabled={envoi || !reduction} onClick={() => enregistrer(prix)}
+          className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">Enregistrer</button>
+        {o.en_promo && (
+          <button type="button" disabled={envoi} onClick={() => enregistrer(null)} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas-soft">Retirer</button>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function OngletPromos() {
+  const qc = useQueryClient()
+  const { data: oeuvres = [], isLoading } = useQuery('mp-mes-oeuvres', () => marketplaceService.mesOeuvres().then((r) => r.data))
+  const eligibles = oeuvres.filter((o) => !['VENDUE', 'MASQUEE'].includes(o.statut))
+  const enPromo = eligibles.filter((o) => o.en_promo).length
+  if (isLoading) return <div className="flex justify-center py-12"><Spinner /></div>
+  return (
+    <div className="rounded-xl border border-line bg-white p-5">
+      <h3 className="flex items-center gap-2 font-bold text-ink"><Tag className="h-4 w-4 text-red-600" aria-hidden="true" />Promotions · gratuit</h3>
+      <p className="mt-1 text-sm text-muted">
+        Indiquez un prix réduit : il s’affiche à côté du prix barré, avec un badge « Promo », et l’œuvre apparaît dans la page{' '}
+        <Link to="/marketplace/promos" className="font-semibold text-indigo-700 underline">Promos</Link> de la Marketplace.
+        {enPromo > 0 && ` ${pluriel(enPromo, 'œuvre')} en promo.`}
+      </p>
+      {eligibles.length
+        ? <ul className="mt-2 divide-y divide-line-soft">{eligibles.map((o) => <LignePromo key={o.uid} o={o} onFait={() => qc.invalidateQueries('mp-mes-oeuvres')} />)}</ul>
+        : <p className="mt-4 text-sm text-muted">Ajoutez d’abord une œuvre.</p>}
+    </div>
+  )
+}
 
 function OngletCredits({ credits }) {
   if (!credits) return <div className="flex justify-center py-12"><Spinner /></div>
@@ -340,6 +447,10 @@ function OngletCredits({ credits }) {
           {LIBELLES_COUTS.map(([cle, libelle]) => (
             <li key={cle} className="flex justify-between gap-3 py-2"><span className="text-ink">{libelle}</span><b className="whitespace-nowrap text-indigo-700">{credits.couts[cle]} crédit{credits.couts[cle] > 1 ? 's' : ''}</b></li>
           ))}
+          {credits.enchere && (
+            <li className="flex justify-between gap-3 py-2"><span className="text-ink">Enchère · la plus grosse mise passe devant ({credits.enchere.duree_jours} jours)</span><b className="whitespace-nowrap text-indigo-700">Libre, dès {pluriel(credits.enchere.min, 'crédit')}</b></li>
+          )}
+          <li className="flex justify-between gap-3 py-2"><span className="text-ink">Promotion avec prix barré</span><b className="whitespace-nowrap text-[#1f6b45]">Gratuit</b></li>
         </ul>
         <p className="mt-3 text-xs text-muted">
           {credits.lancement.actif
@@ -403,7 +514,7 @@ export default function EspaceArtistePage() {
       )}
 
       <nav className="mt-6 flex gap-1 border-b border-line" aria-label="Sections de l’espace artiste">
-        {[['oeuvres', 'Mes œuvres'], ['credits', 'Crédits'], ['profil', 'Mon profil']].map(([cle, libelle]) => (
+        {[['oeuvres', 'Mes œuvres'], ['promos', 'Promotions'], ['credits', 'Crédits'], ['profil', 'Mon profil']].map(([cle, libelle]) => (
           <button key={cle} type="button" onClick={() => setOnglet(cle)} aria-current={onglet === cle ? 'page' : undefined}
             className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${onglet === cle ? 'border-primary-500 text-primary-600' : 'border-transparent text-muted hover:text-ink'}`}>
             {libelle}
@@ -413,6 +524,7 @@ export default function EspaceArtistePage() {
 
       <div className="mt-5">
         {onglet === 'oeuvres' && <OngletOeuvres credits={credits} />}
+        {onglet === 'promos' && <OngletPromos />}
         {onglet === 'credits' && <OngletCredits credits={credits} />}
         {onglet === 'profil' && (
           <div className="max-w-2xl rounded-xl border border-line bg-white p-5 sm:p-7">

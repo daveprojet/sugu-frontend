@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-toastify'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import { useAuth } from '@/context/AuthContext'
 import { useDemandes, useUpdateDemande, useConfirmerPaiement } from '@/hooks/useDemandes'
 import { useCreateAvis } from '@/hooks/useAvis'
@@ -26,7 +27,6 @@ import {
   X,
   ChevronRight,
   Phone,
-  MessageCircle,
   Filter,
   Tag,
   BadgeDollarSign,
@@ -517,7 +517,7 @@ export default function DashboardClientPage() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 text-sm font-semibold px-3 py-2.5 hover:bg-emerald-100 shadow-sm hover:shadow active:translate-y-px active:shadow-none transition-all duration-150"
                               >
-                                <MessageCircle className="w-4 h-4" /> WhatsApp
+                                <IconeWhatsapp className="w-4 h-4" /> WhatsApp
                               </a>
                             )}
                           </div>
@@ -590,7 +590,7 @@ export default function DashboardClientPage() {
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 text-xs text-emerald-700 hover:text-emerald-800 transition-colors"
                                 >
-                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  <IconeWhatsapp className="w-3.5 h-3.5" />
                                   {demande.artisan_whatsapp}
                                 </a>
                               )}

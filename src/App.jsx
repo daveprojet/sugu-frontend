@@ -141,6 +141,7 @@ function AppRoutes() {
           <Route path="/devenir-partenaire" element={<DevenirPartenairePage />} />
           {/* Marketplace : inscription des artistes (le suivi sert aussi d'espace artiste pour l'instant) */}
           <Route path="/marketplace" element={<MarketplacePage />} />
+          <Route path="/marketplace/promos" element={<MarketplacePage promo />} />
           <Route path="/marketplace/oeuvres/:segment" element={<OeuvrePage />} />
           <Route path="/marketplace/artistes/:segment" element={<ArtisteMarketplacePage />} />
           <Route path="/marketplace/devenir-artiste" element={<DevenirArtistePage />} />
