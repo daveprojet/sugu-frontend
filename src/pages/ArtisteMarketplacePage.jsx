@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from 'react-query'
-import { ChevronLeft, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ChevronLeft, MapPin, Phone } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import { marketplaceService } from '@/services/api'
 import { useSeo } from '@/hooks/useSeo'
 import BackLink from '@/components/common/BackLink'
@@ -57,7 +58,7 @@ export default function ArtisteMarketplacePage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`https://wa.me/${chiffres(artiste.whatsapp)}?text=${encodeURIComponent(`Bonjour ${artiste.nom}, j’ai vu vos œuvres sur Bricolibe.`)}`} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1ebe5d]">
-              <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
+              <IconeWhatsapp className="h-4 w-4" aria-hidden="true" /> WhatsApp
             </a>
             <a href={`tel:${artiste.telephone}`} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas-soft">
               <Phone className="h-4 w-4" aria-hidden="true" /> Appeler

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from 'react-query'
-import { Eye, MessageCircle, Phone } from 'lucide-react'
+import { Eye, Phone } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import { marketplaceService } from '@/services/api'
 import Modale from '@/components/common/Modale'
 import Spinner from '@/components/common/Spinner'
@@ -74,7 +75,7 @@ export default function StatistiquesOeuvre({ oeuvre, onClose }) {
             <>
               <div className="grid grid-cols-3 gap-2">
                 <Tuile icone={Eye} libelle="Vues" valeur={data.totaux.vues} />
-                <Tuile icone={MessageCircle} libelle="WhatsApp" valeur={data.totaux.whatsapp} />
+                <Tuile icone={IconeWhatsapp} libelle="WhatsApp" valeur={data.totaux.whatsapp} />
                 <Tuile icone={Phone} libelle="Appels" valeur={data.totaux.appels} />
               </div>
               <HistogrammeVues jours={data.jours} />

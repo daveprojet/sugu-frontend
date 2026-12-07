@@ -50,6 +50,10 @@ const PAGES = {
     titre: 'Acheter des œuvres d’art au Sénégal | Marketplace Bricolibe',
     description: 'Peintures, sculptures, bijoux, céramiques : achetez des œuvres uniques directement auprès d’artistes sénégalais vérifiés, sans intermédiaire.',
   },
+  '/marketplace/promos': {
+    titre: 'Œuvres d’art en promo au Sénégal | Marketplace Bricolibe',
+    description: 'Peintures, sculptures, bijoux à prix réduit : les promotions des artistes sénégalais de la Marketplace Bricolibe, à acheter directement auprès d’eux.',
+  },
   '/marketplace/devenir-artiste': {
     titre: 'Vendre vos œuvres d’art au Sénégal | Marketplace Bricolibe',
     description: 'Peintres, sculpteurs, bijoutiers, céramistes : exposez et vendez vos œuvres sur la Marketplace Bricolibe. Les acheteurs vous contactent directement, sans commission.',

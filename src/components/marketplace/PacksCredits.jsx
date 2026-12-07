@@ -12,7 +12,7 @@ const validite = (jours) => (jours >= 365 ? '1 an' : `${Math.round(jours / 30)} 
 
 function avantagesDuPack(p) {
   const liste = []
-  if (p.bonus) liste.push(`${p.bonus} crédits bonus offerts (valables ${p.bonus_validite_jours} jours)`)
+  if (p.bonus) liste.push(`${p.bonus} crédits bonus offerts`)
   if (p.remontees_auto_par_semaine) liste.push(`${p.remontees_auto_par_semaine} œuvre${p.remontees_auto_par_semaine > 1 ? 's' : ''} remontée${p.remontees_auto_par_semaine > 1 ? 's' : ''} automatiquement chaque semaine`)
   if (p.statistiques_detaillees) liste.push('Statistiques détaillées (vues et contacts par jour)')
   if (p.video) liste.push('Vidéo de présentation sur vos fiches')

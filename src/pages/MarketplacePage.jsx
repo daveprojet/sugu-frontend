@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useInfiniteQuery, useQuery } from 'react-query'
-import { Search, SlidersHorizontal, Palette, ArrowRight, X } from 'lucide-react'
+import { Search, SlidersHorizontal, Palette, ArrowRight, X, Tag } from 'lucide-react'
 import { marketplaceService } from '@/services/api'
 import OeuvreCard from '@/components/marketplace/OeuvreCard'
 import Spinner from '@/components/common/Spinner'
@@ -11,7 +11,22 @@ const FILTRES = ['categorie', 'q', 'prix_min', 'prix_max', 'ville', 'tri']
 
 const champ = 'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 
-export default function MarketplacePage() {
+/** Œuvres proposées sous les résultats d'une recherche (hors résultats). */
+function Suggestions({ q }) {
+  const { data: suggestions = [] } = useQuery(['marketplace-suggestions', q], () => marketplaceService.suggestions(q).then((r) => r.data), { staleTime: 5 * 60 * 1000 })
+  if (!suggestions.length) return null
+  return (
+    <section className="mx-auto max-w-6xl px-4 pb-10">
+      <h2 className="mb-3 font-display text-lg font-bold text-ink">Suggestions</h2>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {suggestions.map((o) => <OeuvreCard key={o.uid} oeuvre={o} />)}
+      </div>
+    </section>
+  )
+}
+
+/** Catalogue de la Marketplace ; avec `promo`, la page Promos (œuvres à prix réduit seulement). */
+export default function MarketplacePage({ promo = false }) {
   const [params, setParams] = useSearchParams()
   const filtres = Object.fromEntries(FILTRES.map((k) => [k, params.get(k) || '']))
   const [recherche, setRecherche] = useState(filtres.q)
@@ -20,9 +35,10 @@ export default function MarketplacePage() {
   const { data: categories = [] } = useQuery('marketplace-categories', () => marketplaceService.categories().then((r) => r.data), { staleTime: 30 * 60 * 1000 })
   const { data: decouvrir = [] } = useQuery('marketplace-a-decouvrir', () => marketplaceService.artistesADecouvrir().then((r) => r.data), { staleTime: 10 * 60 * 1000 })
   const actifs = Object.fromEntries(Object.entries(filtres).filter(([, v]) => v))
+  const requete = promo ? { ...actifs, promo: '1' } : actifs
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery(
-    ['marketplace-catalogue', actifs],
-    ({ pageParam = 1 }) => marketplaceService.catalogue({ ...actifs, page: pageParam }).then((r) => r.data),
+    ['marketplace-catalogue', requete],
+    ({ pageParam = 1 }) => marketplaceService.catalogue({ ...requete, page: pageParam }).then((r) => r.data),
     { getNextPageParam: (dernier, pages) => (dernier.next ? pages.length + 1 : undefined), keepPreviousData: true },
   )
   const oeuvres = data?.pages.flatMap((p) => p.results) || []
@@ -45,9 +61,11 @@ export default function MarketplacePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-semibold text-primary-600">Marketplace Bricolibe</p>
-              <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">Œuvres d’artistes du Sénégal</h1>
+              <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">{promo ? 'Œuvres en promo' : 'Œuvres d’artistes du Sénégal'}</h1>
               <p className="mt-1 max-w-xl text-sm text-muted">
-                Peintures, sculptures, bijoux, céramiques… Des pièces uniques, achetées directement auprès de leurs créateurs.
+                {promo
+                  ? 'Les œuvres que leurs artistes proposent à prix réduit en ce moment.'
+                  : 'Peintures, sculptures, bijoux, céramiques… Des pièces uniques, achetées directement auprès de leurs créateurs.'}
               </p>
             </div>
             <Link to="/marketplace/devenir-artiste" className="inline-flex items-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 md:self-auto">
@@ -86,6 +104,10 @@ export default function MarketplacePage() {
 
           {/* Catégories */}
           <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            <Link to={promo ? '/marketplace' : '/marketplace/promos'} aria-current={promo ? 'page' : undefined}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${promo ? 'border-red-600 bg-red-600 text-white' : 'border-red-200 bg-red-50 text-red-700 hover:border-red-400'}`}>
+              <Tag className="h-3.5 w-3.5" aria-hidden="true" />Promos{promo && <X className="h-3.5 w-3.5" aria-hidden="true" />}
+            </Link>
             {[{ slug: '', nom: 'Toutes' }, ...categories].map((c) => {
               const actif = filtres.categorie === c.slug
               return (
@@ -100,7 +122,7 @@ export default function MarketplacePage() {
       </section>
 
       {/* Artistes à découvrir (avantage du pack Galerie) : sans filtre seulement */}
-      {!Object.keys(actifs).length && decouvrir.length > 0 && (
+      {!promo && !Object.keys(actifs).length && decouvrir.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-6">
           <h2 className="mb-3 font-display text-lg font-bold text-ink">Artistes à découvrir</h2>
           <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
@@ -124,7 +146,12 @@ export default function MarketplacePage() {
         {isLoading ? (
           <div className="flex justify-center py-16"><Spinner size="lg" /></div>
         ) : oeuvres.length === 0 ? (
-          Object.keys(actifs).length ? (
+          promo && !Object.keys(actifs).length ? (
+            <div className="rounded-xl border border-line bg-white p-10 text-center">
+              <p className="font-semibold text-ink">Aucune œuvre en promo pour le moment.</p>
+              <Link to="/marketplace" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline">Voir tout le catalogue <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            </div>
+          ) : Object.keys(actifs).length ? (
             <div className="rounded-xl border border-line bg-white p-10 text-center">
               <p className="font-semibold text-ink">Aucune œuvre ne correspond à votre recherche.</p>
               <button type="button" onClick={toutEffacer} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline">
@@ -160,6 +187,8 @@ export default function MarketplacePage() {
           </>
         )}
       </section>
+
+      {filtres.q && !isLoading && !hasNextPage && <Suggestions q={filtres.q} />}
 
       {/* Bandeau confiance */}
       <section className="mx-auto max-w-6xl px-4 pb-12">

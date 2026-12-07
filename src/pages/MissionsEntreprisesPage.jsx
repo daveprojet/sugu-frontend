@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import {
-  BadgeCheck, Briefcase, Building2, CalendarCheck, Clock, HardHat, Inbox, MapPinned, MessageCircle, Star, TriangleAlert,
+  BadgeCheck, Briefcase, Building2, CalendarCheck, Clock, HardHat, Inbox, MapPinned, Star, TriangleAlert,
   User, Wallet,
 } from 'lucide-react'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import Spinner from '@/components/common/Spinner'
 import { useAuth } from '@/context/AuthContext'
 import ListeMissions from '@/components/entreprise/MissionsEntreprises'
@@ -50,7 +51,7 @@ function MaZone() {
           <p className="font-semibold text-ink">{referent.nom}</p>
           {numero && (
             <a href={`https://wa.me/${numero}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-1 font-semibold text-emerald-700 hover:underline">
-              <MessageCircle className="w-4 h-4" /> {referent.whatsapp || referent.telephone}
+              <IconeWhatsapp className="w-4 h-4" /> {referent.whatsapp || referent.telephone}
             </a>
           )}
         </div>

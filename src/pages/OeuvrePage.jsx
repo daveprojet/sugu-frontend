@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from 'react-query'
-import { Phone, MessageCircle, MapPin, Truck, Handshake, Package, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Phone, MapPin, Truck, Handshake, Package, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import { marketplaceService } from '@/services/api'
 import { useSeo } from '@/hooks/useSeo'
+import IconeWhatsapp from '@/components/common/IconeWhatsapp'
 import { prixFCFA } from '@/utils/helpers'
 import BackLink from '@/components/common/BackLink'
 import BoutonPartage from '@/components/common/BoutonPartage'
 import Spinner from '@/components/common/Spinner'
 import SignalerOeuvre from '@/components/marketplace/SignalerOeuvre'
+import { reductionPromo } from '@/components/marketplace/OeuvreCard'
 
 const chiffres = (tel) => (tel || '').replace(/\D/g, '')
 
@@ -50,7 +52,7 @@ export default function OeuvrePage() {
 
   useSeo(oeuvre ? {
     titre: `${oeuvre.titre} — ${oeuvre.categorie?.nom} par ${oeuvre.artiste?.nom} | Marketplace Bricolibe`,
-    description: `${oeuvre.categorie?.nom} de ${oeuvre.artiste?.nom}, ${prixFCFA(oeuvre.prix)}. ${oeuvre.description}`.replace(/\s+/g, ' ').slice(0, 160),
+    description: `${oeuvre.categorie?.nom} de ${oeuvre.artiste?.nom}, ${prixFCFA(oeuvre.prix_promo ?? oeuvre.prix)}. ${oeuvre.description}`.replace(/\s+/g, ' ').slice(0, 160),
     image: oeuvre.photos?.[0]?.image,
     type: 'product',
     chemin: oeuvre.chemin,
@@ -69,7 +71,7 @@ export default function OeuvrePage() {
 
   const { artiste } = oeuvre
   const compter = (canal) => { marketplaceService.contact(segment, canal).catch(() => {}) }
-  const messageWhatsapp = `Bonjour ${artiste.nom}, votre œuvre « ${oeuvre.titre} » (${prixFCFA(oeuvre.prix)}) vue sur Bricolibe m’intéresse : ${window.location.origin}${oeuvre.chemin}`
+  const messageWhatsapp = `Bonjour ${artiste.nom}, votre œuvre « ${oeuvre.titre} » (${prixFCFA(oeuvre.prix_promo ?? oeuvre.prix)}) vue sur Bricolibe m’intéresse : ${window.location.origin}${oeuvre.chemin}`
   const dispo = oeuvre.disponibilite === 'SERIE'
     ? `En série · ${oeuvre.quantite} disponible${oeuvre.quantite > 1 ? 's' : ''}`
     : 'Pièce unique'
@@ -87,10 +89,14 @@ export default function OeuvrePage() {
             <Link to={`/marketplace?categorie=${oeuvre.categorie?.slug}`} className="text-sm font-semibold text-indigo-700 hover:underline">{oeuvre.categorie?.nom}</Link>
             <h1 className="mt-1 font-display text-2xl font-bold text-ink md:text-3xl">{oeuvre.titre}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <p className="text-2xl font-extrabold text-ink">{prixFCFA(oeuvre.prix)}</p>
+              {oeuvre.en_promo ? (
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-2xl font-extrabold text-red-700">{prixFCFA(oeuvre.prix_promo)}</span>
+                  <s className="text-base text-muted">{prixFCFA(oeuvre.prix)}</s>
+                </p>
+              ) : <p className="text-2xl font-extrabold text-ink">{prixFCFA(oeuvre.prix)}</p>}
               {oeuvre.a_la_une && <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-xs font-bold text-primary-600"><Star className="h-3 w-3 fill-current" aria-hidden="true" />À la une</span>}
-              {oeuvre.etiquette === 'URGENT' && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">Urgent</span>}
-              {oeuvre.etiquette === 'PROMO' && <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-bold text-white">Promo</span>}
+              {oeuvre.en_promo && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">Promo -{reductionPromo(oeuvre)} %</span>}
             </div>
           </div>
 
@@ -106,12 +112,12 @@ export default function OeuvrePage() {
 
           {/* Contact direct */}
           <div className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4">
-            <p className="text-sm font-semibold text-ink">Intéressé·e ? Contactez directement l’artiste</p>
+            <p className="text-sm font-semibold text-ink">Contactez directement l’artiste</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <a href={`https://wa.me/${chiffres(artiste.whatsapp)}?text=${encodeURIComponent(messageWhatsapp)}`} target="_blank" rel="noopener noreferrer"
                 onClick={() => compter('whatsapp')}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 text-sm font-bold text-white hover:bg-[#1ebe5d]">
-                <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
+                <IconeWhatsapp className="h-5 w-5" aria-hidden="true" /> WhatsApp
               </a>
               <a href={`tel:${artiste.telephone}`} onClick={() => compter('appel')}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700">
@@ -122,7 +128,7 @@ export default function OeuvrePage() {
           </div>
 
           <BoutonPartage chemin={oeuvre.chemin} titre={`${oeuvre.titre} | Bricolibe`}
-            texte={`Regarde cette œuvre de ${artiste.nom} sur Bricolibe : « ${oeuvre.titre} », ${prixFCFA(oeuvre.prix)}`}
+            texte={`Regarde cette œuvre de ${artiste.nom} sur Bricolibe : « ${oeuvre.titre} », ${prixFCFA(oeuvre.prix_promo ?? oeuvre.prix)}`}
             libelle="Partager cette œuvre" messageCopie="Lien de l’œuvre copié" pleineLargeur />
 
           <section>
