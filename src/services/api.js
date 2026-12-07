@@ -403,10 +403,14 @@ export const marketplaceService = {
   acheterCredits: (data) => api.post('/marketplace/acheter-credits/', data),
   statistiques: (uid) => api.get(`/marketplace/mes-oeuvres/${uid}/statistiques/`),
   artistesADecouvrir: () => api.get('/marketplace/artistes-a-decouvrir/'),
+  accueil: () => api.get('/marketplace/accueil/'),
   envoyerPiece: ({ type_piece, recto, verso }) =>
     api.put('/marketplace/mon-profil/piece-identite/', enFormData({ type_piece, recto, verso }), multipart),
   ajouterRealisations: (photos) => api.post('/marketplace/mon-profil/realisations/', enFormData({}, photos), multipart),
   supprimerRealisation: (id) => api.delete(`/marketplace/mon-profil/realisations/${id}/`),
+  envoyerVideo: (video, onProgression) =>
+    api.put('/marketplace/mon-profil/video/', enFormData({ video }), { ...multipart, ...suiviEnvoi(onProgression) }),
+  supprimerVideo: () => api.delete('/marketplace/mon-profil/video/'),
   renvoyerEmail: () => api.post('/marketplace/mon-profil/renvoyer-email/'),
   confirmerEmail: (jeton) => api.post('/marketplace/confirmer-email/', { jeton }),
 }

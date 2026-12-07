@@ -50,7 +50,7 @@ export default function MarketplacePage() {
                 Peintures, sculptures, bijoux, céramiques… Des pièces uniques, achetées directement auprès de leurs créateurs.
               </p>
             </div>
-            <Link to="/marketplace/devenir-artiste" className="inline-flex items-center gap-2 self-start rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 md:self-auto">
+            <Link to="/marketplace/devenir-artiste" className="inline-flex items-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 md:self-auto">
               <Palette className="h-4 w-4" aria-hidden="true" /> Vous êtes artiste ? Vendez vos œuvres
             </Link>
           </div>

@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from 'react-query'
 import { toast } from 'react-toastify'
-import { Check, Mail, Clock, AlertTriangle, BadgeCheck, Palette, X, Pencil, ShieldCheck } from 'lucide-react'
+import { Check, Mail, Clock, AlertTriangle, BadgeCheck, Palette, X, Pencil, ShieldCheck, Video } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { marketplaceService } from '@/services/api'
 import { extractApiError } from '@/utils/errors'
 import PhoneField from '@/components/common/PhoneField'
 import PhotosPicker from '@/components/demande/PhotosPicker'
+import VideoPicker from '@/components/demande/VideoPicker'
 import Spinner from '@/components/common/Spinner'
 
 const ETAPES = ['Compte', 'Profil', 'Dossier', 'Suivi']
 const REALISATIONS_MIN = 3
+const DUREE_MAX_VIDEO_DOSSIER_S = 60
 const TYPES_PIECE = [
   ['cni', "Carte nationale d'identité"],
   ['passeport', 'Passeport'],
@@ -200,17 +202,31 @@ export function EtapeProfil({ profil, onTermine }) {
   )
 }
 
-// ── Étape 3 : pièce d'identité et réalisations ──────────────────────────────
+// ── Étape 3 : réalisations (photos, vidéo facultative) et pièce si exigée ───
+// La pièce d'identité n'est pas demandée pendant la phase d'acquisition (comme pour les
+// artisans) : la section réapparaît quand le serveur l'exige (IDENTITE_REQUISE).
 function EtapeDossier({ profil, onTermine }) {
   const qc = useQueryClient()
+  const pieceRequise = Boolean(profil.etapes?.piece_requise)
   const [typePiece, setTypePiece] = useState(profil.piece_identite?.type_piece || 'cni')
   const [recto, setRecto] = useState([])
   const [verso, setVerso] = useState([])
   const [nouvelles, setNouvelles] = useState([])
+  const [video, setVideo] = useState(null)
   const [envoi, setEnvoi] = useState(false)
+  const [progressionVideo, setProgressionVideo] = useState(null)
   const pieceEnvoyee = Boolean(profil.piece_identite)
   const total = profil.realisations.length + nouvelles.length
-  const pret = (pieceEnvoyee || recto.length) && total >= REALISATIONS_MIN
+  const pret = (!pieceRequise || pieceEnvoyee || recto.length) && total >= REALISATIONS_MIN
+
+  const retirerVideo = async () => {
+    try {
+      const { data } = await marketplaceService.supprimerVideo()
+      qc.setQueryData('marketplace-mon-profil', data)
+    } catch (err) {
+      toast.error(extractApiError(err, 'Suppression impossible'))
+    }
+  }
 
   const supprimer = async (id) => {
     try {
@@ -231,20 +247,27 @@ function EtapeDossier({ profil, onTermine }) {
       }
       if (nouvelles.length) {
         data = (await marketplaceService.ajouterRealisations(nouvelles)).data
+        setNouvelles([])
+      }
+      if (video) {
+        setProgressionVideo(0)
+        data = (await marketplaceService.envoyerVideo(video, setProgressionVideo)).data
+        setVideo(null)
       }
       qc.setQueryData('marketplace-mon-profil', data)
-      setRecto([]); setVerso([]); setNouvelles([])
+      setRecto([]); setVerso([])
       onTermine?.()
     } catch (err) {
       toast.error(extractApiError(err, 'Envoi impossible'))
     } finally {
       setEnvoi(false)
+      setProgressionVideo(null)
     }
   }
 
   return (
     <form onSubmit={envoyer} className="flex flex-col gap-6">
-      <section>
+      {pieceRequise && <section>
         <h3 className="font-bold text-ink mb-1 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-indigo-600" aria-hidden="true" />Pièce d’identité</h3>
         <p className="text-xs text-muted mb-3">Vue uniquement par l’équipe Bricolibe, jamais par les acheteurs.</p>
         {pieceEnvoyee && !recto.length && (
@@ -260,7 +283,7 @@ function EtapeDossier({ profil, onTermine }) {
           <PhotosPicker photos={recto} onChange={setRecto} max={1} label={pieceEnvoyee ? 'Recto (pour remplacer)' : 'Recto *'} />
           <PhotosPicker photos={verso} onChange={setVerso} max={1} label="Verso" />
         </div>
-      </section>
+      </section>}
 
       <section>
         <h3 className="font-bold text-ink mb-1 flex items-center gap-2"><Palette className="w-4 h-4 text-indigo-600" aria-hidden="true" />Photos de vos réalisations</h3>
@@ -284,7 +307,26 @@ function EtapeDossier({ profil, onTermine }) {
         </p>
       </section>
 
-      <button type="submit" className={boutonPrincipal} disabled={envoi || !pret}>{envoi ? 'Envoi…' : 'Envoyer mon dossier'}</button>
+      <section>
+        <h3 className="font-bold text-ink mb-1 flex items-center gap-2"><Video className="w-4 h-4 text-indigo-600" aria-hidden="true" />Vidéo (facultatif)</h3>
+        <p className="text-xs text-muted mb-3">Une courte vidéo de votre atelier ou d’une œuvre en cours aide l’équipe à découvrir votre travail.</p>
+        {profil.video_realisation && !video ? (
+          <div className="relative w-full max-w-xs">
+            <video src={profil.video_realisation} controls playsInline preload="metadata" className="w-full rounded-lg bg-black max-h-48" />
+            <button type="button" onClick={retirerVideo} aria-label="Supprimer cette vidéo"
+              className="absolute -top-2 -right-2 rounded-full bg-white border border-line p-1 text-muted hover:text-red-600 shadow">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          <VideoPicker video={video} onChange={setVideo} label="" compresser dureeMax={DUREE_MAX_VIDEO_DOSSIER_S}
+            aide={`${DUREE_MAX_VIDEO_DOSSIER_S} secondes maximum. La vidéo est allégée avant l’envoi.`} />
+        )}
+      </section>
+
+      <button type="submit" className={boutonPrincipal} disabled={envoi || !pret}>
+        {envoi ? (progressionVideo !== null ? `Envoi de la vidéo… ${progressionVideo} %` : 'Envoi…') : 'Envoyer mon dossier'}
+      </button>
     </form>
   )
 }
@@ -328,7 +370,7 @@ function EtapeSuivi({ profil, onModifierProfil, onModifierDossier }) {
           <Clock className="w-5 h-5 shrink-0 text-indigo-600" aria-hidden="true" />
           <div className="text-sm">
             <p className="font-semibold text-ink">Dossier en cours de vérification</p>
-            <p className="text-muted">L’équipe Bricolibe vérifie votre pièce et vos réalisations sous 48 heures ouvrées. Vous recevrez un e-mail dès que c’est fait.</p>
+            <p className="text-muted">L’équipe Bricolibe vérifie {profil.etapes?.piece_requise ? 'votre pièce et vos réalisations' : 'vos réalisations'} sous 48 heures ouvrées. Vous recevrez un e-mail dès que c’est fait.</p>
           </div>
         </div>
       )}
@@ -397,7 +439,7 @@ export default function DevenirArtistePage() {
   const titres = [
     ['Vendez vos œuvres sur Bricolibe', 'Créez votre compte en une minute.'],
     ['Votre profil d’artiste', 'Ce que les acheteurs verront de vous.'],
-    ['Votre dossier', 'Pour que l’équipe vérifie votre identité et votre travail.'],
+    ['Votre dossier', profil?.etapes?.piece_requise ? 'Pour que l’équipe vérifie votre identité et votre travail.' : 'Pour que l’équipe découvre votre travail.'],
     ['Suivi de votre inscription', profil?.nom_affiche || ''],
   ]
 
