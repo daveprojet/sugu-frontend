@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { Check, Gift } from 'lucide-react'
 import { marketplaceService } from '@/services/api'
 import { extractApiError } from '@/utils/errors'
-import { METHODES_PAYTECH } from '@/utils/constants'
+import { METHODES_PAYTECH, NUMERO_PAIEMENT, PAIEMENT_EN_LIGNE_ACTIF } from '@/utils/constants'
 import { prixFCFA } from '@/utils/helpers'
 import Modale from '@/components/common/Modale'
 
@@ -62,11 +62,15 @@ function ModaleAchat({ pack, lancement, onClose }) {
           {lancement ? ' à compter de la fin de la phase de lancement' : ' à compter de l’achat'} et qu’ils ne sont pas remboursables.
         </span>
       </label>
-      <button type="button" onClick={payer} disabled={!accepte || envoi}
+      <button type="button" onClick={payer} disabled={!accepte || envoi || !PAIEMENT_EN_LIGNE_ACTIF}
         className="mt-5 w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
         {envoi ? 'Redirection vers le paiement…' : `Payer ${prixFCFA(pack.prix)}`}
       </button>
-      <p className="mt-2 text-center text-xs text-muted">Paiement sécurisé par PayTech. Vos crédits sont ajoutés dès la confirmation.</p>
+      <p className="mt-2 text-center text-xs text-muted">
+        {PAIEMENT_EN_LIGNE_ACTIF
+          ? 'Paiement sécurisé par PayTech. Vos crédits sont ajoutés dès la confirmation.'
+          : `Paiement en ligne momentanément indisponible. Contactez-nous au ${NUMERO_PAIEMENT.affichage} (Wave, Orange Money).`}
+      </p>
     </Modale>
   )
 }

@@ -1,4 +1,5 @@
 import { Check, Ban } from "lucide-react";
+import { PAIEMENT_EN_LIGNE_ACTIF } from "@/utils/constants";
 
 // Avancement d'une demande de particulier, pour le client et pour l'artisan :
 // une frise des étapes et une phrase qui dit qui doit agir et quoi faire.
@@ -16,7 +17,8 @@ export function etapeAtteinte(demande) {
 /** Prochaine étape : { aVous, texte } du point de vue de `role` (client ou artisan). */
 export function prochaineEtape(demande, role) {
   const client = role === "client";
-  const especes = demande.mode_paiement === "especes";
+  // Paiement en ligne coupé : tout se règle en espèces.
+  const especes = demande.mode_paiement === "especes" || !PAIEMENT_EN_LIGNE_ACTIF;
   switch (demande.statut) {
     case "EN_ATTENTE":
       return client

@@ -13,7 +13,7 @@ import StarRating from '@/components/common/StarRating'
 import SignalementModal from '@/components/common/SignalementModal'
 import PhotosDemande, { peutModifierPhotos } from '@/components/demande/PhotosDemande'
 import DescriptionDepliable from '@/components/demande/DescriptionDepliable'
-import { STATUTS_DEMANDE, STATUTS_DEMANDE_SIGNALABLE } from '@/utils/constants'
+import { PAIEMENT_EN_LIGNE_ACTIF, STATUTS_DEMANDE, STATUTS_DEMANDE_SIGNALABLE } from '@/utils/constants'
 import FriseEtapes from '@/components/demande/FriseEtapes'
 import MomentSouhaite from '@/components/demande/MomentSouhaite'
 import {
@@ -230,7 +230,8 @@ export default function DashboardClientPage() {
       return <span className="text-[11px] text-muted">Montant non fixé par l'artisan</span>
     }
     const taille = grand ? 'w-full justify-center text-sm px-4 py-3' : 'text-[11px] px-3 py-1.5 whitespace-nowrap'
-    return d.mode_paiement === 'en_ligne' ? (
+    // Paiement en ligne coupé : même une demande créée « en ligne » se règle en espèces.
+    return d.mode_paiement === 'en_ligne' && PAIEMENT_EN_LIGNE_ACTIF ? (
       <button
         onClick={() => payerEnLigne(d)}
         disabled={payingDemandeId === d.id}

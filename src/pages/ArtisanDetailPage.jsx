@@ -15,6 +15,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getServerErrorMessage } from "@/utils/errors";
 import { nomComplet } from "@/utils/helpers";
 import { normalizeCoord } from "@/utils/geo";
+import { PAIEMENT_EN_LIGNE_ACTIF } from "@/utils/constants";
 import { toast } from "react-toastify";
 import StarRating from "@/components/common/StarRating";
 import Spinner from "@/components/common/Spinner";
@@ -141,7 +142,7 @@ export default function ArtisanDetailPage() {
   const [geoLoading, setGeoLoading] = useState(false);
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [photoAgrandie, setPhotoAgrandie] = useState(false);
-  const [modePaiement, setModePaiement] = useState("en_ligne");
+  const [modePaiement, setModePaiement] = useState(PAIEMENT_EN_LIGNE_ACTIF ? "en_ligne" : "especes");
 
   // Retour de connexion ou d'inscription (?demande=1) : le formulaire se rouvre tout seul.
   useEffect(() => {
@@ -677,18 +678,30 @@ export default function ArtisanDetailPage() {
                       Moyen de paiement
                     </label>
                     <div className="grid grid-cols-2 gap-3">
-                      <label className={`flex items-start gap-2 px-4 py-3 rounded-lg border cursor-pointer transition-colors duration-150 ${modePaiement === "en_ligne" ? "border-indigo-500 bg-indigo-50" : "border-line bg-canvas-soft"}`}>
+                      <label
+                        aria-disabled={!PAIEMENT_EN_LIGNE_ACTIF}
+                        className={`flex items-start gap-2 px-4 py-3 rounded-lg border transition-colors duration-150 ${
+                          !PAIEMENT_EN_LIGNE_ACTIF
+                            ? "border-line bg-canvas-soft opacity-50 cursor-not-allowed"
+                            : modePaiement === "en_ligne" ? "border-indigo-500 bg-indigo-50 cursor-pointer" : "border-line bg-canvas-soft cursor-pointer"
+                        }`}
+                      >
                         <input
                           type="radio"
                           name="mode_paiement"
                           value="en_ligne"
                           checked={modePaiement === "en_ligne"}
                           onChange={() => setModePaiement("en_ligne")}
+                          disabled={!PAIEMENT_EN_LIGNE_ACTIF}
                           className="mt-1"
                         />
                         <span>
                           <span className="block text-sm font-bold text-ink">En ligne</span>
-                          <span className="block text-xs text-muted">Wave, Orange Money, Free Money ou carte — paiement recommandé, sécurisé.</span>
+                          <span className="block text-xs text-muted">
+                            {PAIEMENT_EN_LIGNE_ACTIF
+                              ? "Wave, Orange Money, Free Money ou carte — paiement recommandé, sécurisé."
+                              : "Momentanément indisponible."}
+                          </span>
                         </span>
                       </label>
                       <label className={`flex items-start gap-2 px-4 py-3 rounded-lg border cursor-pointer transition-colors duration-150 ${modePaiement === "especes" ? "border-indigo-500 bg-indigo-50" : "border-line bg-canvas-soft"}`}>
