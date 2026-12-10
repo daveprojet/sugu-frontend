@@ -69,6 +69,17 @@ export const MOTIFS_SIGNALEMENT = {
   ],
 }
 
+// Paiement en ligne (PayTech) coupé tant qu'il pose problème : passer à true pour le rétablir
+// (et PAIEMENT_EN_LIGNE_ACTIF=True côté serveur).
+export const PAIEMENT_EN_LIGNE_ACTIF = false
+
+// Numéro Wave / Orange Money de Bricolibe : règlement des commissions et contact en cas de souci.
+export const NUMERO_PAIEMENT = {
+  affichage: '+221 77 865 65 62',
+  tel: '+221778656562',
+  whatsapp: 'https://wa.me/221778656562',
+}
+
 export const METHODES_PAYTECH = [
   { value: 'Orange Money', label: 'Orange Money' },
   { value: 'Wave', label: 'Wave' },

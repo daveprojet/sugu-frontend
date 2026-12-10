@@ -4,7 +4,8 @@ import BackLink from '@/components/common/BackLink'
 import { useAuth } from '@/context/AuthContext'
 import { useCommissions, usePaiements, usePaytechInit, useReversements } from '@/hooks/usePaiements'
 import Spinner from '@/components/common/Spinner'
-import { METHODES_PAYTECH } from '@/utils/constants'
+import { METHODES_PAYTECH, PAIEMENT_EN_LIGNE_ACTIF } from '@/utils/constants'
+import EncartPaiementManuel from '@/components/paiement/EncartPaiementManuel'
 import {
   Wallet,
   Clock,
@@ -230,6 +231,9 @@ export default function CommissionDashboardPage() {
           </motion.div>
         )}
 
+        {/* Paiement en ligne coupé : règlement sur notre Wave / Orange Money */}
+        {totalDue > 0 && !PAIEMENT_EN_LIGNE_ACTIF && <EncartPaiementManuel montant={totalDue} />}
+
         {/* Filters */}
         {commissions.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
@@ -442,6 +446,20 @@ export default function CommissionDashboardPage() {
                 </p>
               </div>
 
+              {!PAIEMENT_EN_LIGNE_ACTIF ? (
+                <div className="space-y-4">
+                  <EncartPaiementManuel montant={payModal.montant_commission} />
+                  <div className="flex">
+                    <button
+                      type="button"
+                      onClick={() => setPayModal(null)}
+                      className="flex-1 px-6 py-3 rounded-lg border border-line text-sm font-semibold text-ink hover:bg-canvas-soft transition-colors"
+                    >
+                      Fermer
+                    </button>
+                  </div>
+                </div>
+              ) : (
               <form onSubmit={submitPay} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-muted mb-1.5">
@@ -494,6 +512,7 @@ export default function CommissionDashboardPage() {
                   </button>
                 </div>
               </form>
+              )}
             </motion.div>
           </div>
         )}

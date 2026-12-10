@@ -9,7 +9,7 @@ import { useDossierPro, useIdentite } from '@/hooks/useArtisans'
 import IdentiteRequiseModal from '@/components/common/IdentiteRequiseModal'
 import { usePaytechInit } from '@/hooks/usePaiements'
 import Spinner from '@/components/common/Spinner'
-import { METHODES_PAYTECH } from '@/utils/constants'
+import { METHODES_PAYTECH, NUMERO_PAIEMENT, PAIEMENT_EN_LIGNE_ACTIF } from '@/utils/constants'
 import { texteBrut } from '@/components/common/TexteMisEnForme'
 
 const formatDate = (date) =>
@@ -242,16 +242,25 @@ export default function AbonnementsPage() {
               <div className="flex items-start gap-2.5 bg-indigo-50/60 border border-indigo-100 rounded-lg p-3.5">
                 <ShieldCheck className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-indigo-800 leading-relaxed">
-                  Vous serez redirigé vers la page sécurisée <strong>PayTech</strong>. Votre abonnement est activé
-                  automatiquement dès la confirmation du paiement.
+                  {PAIEMENT_EN_LIGNE_ACTIF ? (
+                    <>
+                      Vous serez redirigé vers la page sécurisée <strong>PayTech</strong>. Votre abonnement est activé
+                      automatiquement dès la confirmation du paiement.
+                    </>
+                  ) : (
+                    <>
+                      Le paiement en ligne est momentanément indisponible. Contactez-nous au{' '}
+                      <strong className="whitespace-nowrap">{NUMERO_PAIEMENT.affichage}</strong> (Wave, Orange Money) pour souscrire.
+                    </>
+                  )}
                 </p>
               </div>
 
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  disabled={paytechInit.isLoading}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3 transition-colors duration-150 disabled:opacity-70"
+                  disabled={paytechInit.isLoading || !PAIEMENT_EN_LIGNE_ACTIF}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {paytechInit.isLoading ? 'Redirection...' : (
                     <>
